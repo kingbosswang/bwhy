@@ -236,6 +236,9 @@
         }
 
         @media (max-width: 520px) {
+            .page-nav { position: static; backdrop-filter: none; padding: 4px 0; margin-bottom: 14px; }
+            .page-nav button { font-size: .78em; padding: 5px 10px; }
+            .step-body { font-size: .92em; }
             .quick-nav { gap: 6px; }
             .quick-nav a, .quick-nav button { padding: 7px 11px; font-size: .82em; }
             .letter-chip { min-width: 30px; padding: 5px 8px; }
@@ -402,6 +405,274 @@
         .video-tip a {
             color: var(--accent-blue);
             text-decoration: none;
+            font-weight: 600;
+        }
+
+        .video-sep {
+            color: #c8ced6;
+            margin: 0 6px;
+        }
+
+        .video-note {
+            font-size: .8em;
+            color: #9aa5b1;
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+
+        /* ===== 云盘资源卡 ===== */
+        .card-sub {
+            color: #7b8794;
+            font-size: .88em;
+            margin: -4px 0 14px;
+            line-height: 1.6;
+        }
+
+        .drive-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .drive-grid { grid-template-columns: 1fr; gap: 10px; }
+            .drive-card { padding: 13px 14px 12px; }
+            .drive-go { margin-top: 6px; }
+            .drive-desc { font-size: .78em; }
+        }
+
+        .drive-card {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 16px 16px 14px;
+            border-radius: 14px;
+            color: #fff;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px -10px rgba(0,0,0,.45);
+            transition: transform .22s, box-shadow .22s;
+        }
+
+        .drive-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(140deg, rgba(255,255,255,.22), transparent 58%);
+            pointer-events: none;
+        }
+
+        .drive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 28px -12px rgba(0,0,0,.5);
+        }
+
+        .drive-xunlei { background: linear-gradient(135deg,#3aa0ff,#1e6fd9); }
+        .drive-uc { background: linear-gradient(135deg,#ffa94d,#f4641c); }
+        .drive-baidu { background: linear-gradient(135deg,#ef5350,#c62828); }
+
+        .drive-top {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 1.04em;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .drive-icon { font-size: 1.15em; }
+
+        .drive-desc {
+            font-size: .79em;
+            line-height: 1.55;
+            opacity: .92;
+        }
+
+        .drive-go {
+            margin-top: 10px;
+            font-size: .78em;
+            opacity: .95;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .drive-go span { transition: transform .2s; }
+        .drive-card:hover .drive-go span { transform: translateX(4px); }
+
+        .code-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: #f8f6ff;
+            border: 1px dashed #d9cffa;
+            border-radius: 10px;
+            font-size: .87em;
+            color: #5b5570;
+        }
+
+        .code-bar b {
+            font-family: "Courier New", monospace;
+            font-size: 1.18em;
+            letter-spacing: 1px;
+            color: #6a11cb;
+            background: #fff;
+            border-radius: 6px;
+            padding: 1px 8px;
+        }
+
+        .code-bar-note { color: #9aa0b4; font-size: .95em; }
+
+        /* ===== 教程页 ===== */
+        .page-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 4px 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(255,255,255,.92);
+            backdrop-filter: blur(6px);
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f6;
+        }
+
+        .page-nav button {
+            border: 1px solid #e6e4f5;
+            background: #f8f7ff;
+            color: #5b5570;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: .82em;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .page-nav button:hover {
+            border-color: #a855f7;
+            color: #6a11cb;
+            background: #fff;
+        }
+
+        .step-list {
+            list-style: none;
+            padding: 0;
+            margin: 14px 0 0;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .step-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+        .step-num {
+            flex: 0 0 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#a855f7,#6a11cb);
+            color: #fff;
+            font-weight: 700;
+            font-size: .82em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-body {
+            flex: 1;
+            font-size: .94em;
+            line-height: 1.75;
+            color: #444;
+        }
+
+        .step-body b { color: #2c3e50; }
+
+        .warn-box {
+            background: #fff8ec;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0 0;
+            font-size: .9em;
+            line-height: 1.72;
+            color: #7a4a06;
+        }
+
+        .info-box {
+            background: #eef4ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0 0;
+            font-size: .9em;
+            line-height: 1.72;
+            color: #1e40af;
+        }
+
+        .pwd-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .copy-btn {
+            border: 1px solid #ddd9ee;
+            background: #fff;
+            color: #5b5570;
+            border-radius: 6px;
+            padding: 4px 11px;
+            font-size: .76em;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover { border-color: #a855f7; color: #6a11cb; }
+        .copy-btn.done { border-color: #22c55e; color: #16a34a; background: #f2fdf5; }
+
+        .cat-list,
+        .sim-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .cat-item,
+        .sim-item {
+            border: 1px solid #eeecf8;
+            background: #fbfaff;
+            border-radius: 9px;
+            padding: 11px 13px;
+            font-size: .88em;
+            line-height: 1.6;
+        }
+
+        .cat-item b,
+        .sim-item b { color: #2c3e50; display: block; margin-bottom: 2px; }
+
+        .cat-item span,
+        .sim-item span { color: #7b8794; }
+
+        .sim-item .tag {
+            display: inline-block;
+            font-size: .9em;
+            color: #6a11cb;
+            background: #f1ecff;
+            border-radius: 4px;
+            padding: 0 6px;
+            margin-left: 4px;
         }
 
         .grid {
@@ -424,6 +695,10 @@
             font-size: 1.1em;
             box-shadow: 0 4px 12px rgba(52,152,219,.35);
         }
+
+        .grid-item[data-copy] { cursor: pointer; transition: transform .18s, box-shadow .18s; }
+        .grid-item[data-copy]:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(41,128,185,.8); }
+        .grid-item[data-copy]:active { transform: scale(.97); }
 
         .grid-label {
             font-size: .82em;
@@ -981,8 +1256,8 @@
             .game-item { padding: 9px 4px; gap: 8px; }
             .game-name { font-size: .9em; }
             .code-badge { font-size: .72em; }
-            .pay-fab { right: 12px; bottom: 12px; }
-            .pay-fab-card { width: 104px; padding: 5px 5px 6px; }
+            .pay-fab { right: 10px; bottom: 10px; }
+            .pay-fab-card { width: 92px; padding: 4px 4px 5px; }
             .pay-fab-label { font-size: .64em; }
             .pay-fab-tab { width: 48px; height: 48px; }
             .to-top { left: 12px; bottom: 14px; width: 40px; height: 40px; }
@@ -1002,7 +1277,7 @@
     <nav class="quick-nav" id="tabbar" role="tablist" aria-label="页面导航">
         <button type="button" class="tab-btn active" data-tab="cloud" role="tab" aria-selected="true">☁️ 云盘资源</button>
         <button type="button" class="tab-btn" data-tab="catalog" role="tab" aria-selected="false">📚 游戏目录</button>
-        <button type="button" class="tab-btn" data-tab="guide" role="tab" aria-selected="false">🛠 汉化教程</button>
+        <button type="button" class="tab-btn" data-tab="guide" role="tab" aria-selected="false">🛠 使用教程</button>
         <button type="button" class="tab-btn" data-tab="support" role="tab" aria-selected="false">☕ 支持作者</button>
     </nav>
 
@@ -1017,38 +1292,76 @@
 
     <div class="card" id="cloudCard">
         <h2>🎮 云盘资源</h2>
-        <a class="btn btn-blue" href="https://v.v8l.cn/s/V3bxDCk">✨ 迅雷云盘</a>
-        <a class="btn btn-orange" href="https://v.v8l.cn/s/MoFaXxa">🚀 UC云盘</a>
-        <a class="btn btn-red" href="https://a.7u9.cn/s/OPSYa4aj">🔥 百度云盘</a>
-        <p class="tip">提取码：bwhy。全站统一解压密码见下方「解压密码」</p>
+        <p class="card-sub">三个网盘的资源不完全一样：<b>迅雷</b>是我 2024 年就开始分享的老号，资源最全；<b>百度云</b>是 2026 年新建的号，只搬了一部分。</p>
+
+        <div class="drive-grid">
+            <a class="drive-card drive-xunlei" href="https://v.v8l.cn/s/V3bxDCk" target="_blank" rel="noopener">
+                <div class="drive-top"><span class="drive-icon">⚡</span>迅雷云盘</div>
+                <div class="drive-desc">资源最全 · 2024 年起持续分享</div>
+                <div class="drive-go">打开网盘 <span>→</span></div>
+            </a>
+            <a class="drive-card drive-uc" href="https://v.v8l.cn/s/MoFaXxa" target="_blank" rel="noopener">
+                <div class="drive-top"><span class="drive-icon">🚀</span>UC 云盘</div>
+                <div class="drive-desc">免登录，手机端体验好，资源次全</div>
+                <div class="drive-go">打开网盘 <span>→</span></div>
+            </a>
+            <a class="drive-card drive-baidu" href="https://a.7u9.cn/s/OPSYa4aj" target="_blank" rel="noopener">
+                <div class="drive-top"><span class="drive-icon">🔥</span>百度云盘</div>
+                <div class="drive-desc">2026 年新建，资源相对少</div>
+                <div class="drive-go">打开网盘 <span>→</span></div>
+            </a>
+        </div>
+
+        <div class="code-bar">
+            <span>🔑 提取码</span>
+            <b>bwhy</b>
+            <button class="copy-btn" type="button" data-copy="bwhy">复制</button>
+            <span class="code-bar-note">· 解压密码见「使用教程」</span>
+        </div>
+
+        <div class="info-box">
+            <b>🔍 百度云按序号搜不到某个游戏？</b><br>
+            换成迅雷搜同一个序号，基本都有 —— 迅雷那边资源是最全的。
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🆕 第一次来？先看这里</h2>
+        <p class="card-sub">不知道下哪个、怎么解压、手机能不能玩、解压密码是什么 —— 都写在「使用教程」里了。</p>
+        <a class="btn btn-blue" href="#guide">👉 打开使用教程</a>
     </div>
 
     <div class="card">
         <h2>📱 社群 &amp; 关注</h2>
 
-        <button class="toggle-btn" onclick="toggle(this,'s1')">B站账号</button>
+        <button class="toggle-btn" onclick="toggle(this,'s1')">📺 B站账号</button>
         <div class="toggle-content" id="s1">
-            <a class="btn btn-red" href="https://b23.tv/qcRV8J0">哔哩哔哩主页</a>
-            <p class="tip">⚠️ 暂时封禁至 2027年2月，期间看TG群</p>
+            <a class="btn btn-red" href="https://b23.tv/qcRV8J0" target="_blank" rel="noopener">哔哩哔哩主页</a>
+            <p class="tip">⚠️ 暂时封禁至 2027 年 2 月，期间看 Telegram 群</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'s2')">Telegram 中转群</button>
+        <button class="toggle-btn" onclick="toggle(this,'s2')">✈️ Telegram 频道 &amp; 群</button>
         <div class="toggle-content" id="s2">
-            <a class="btn btn-blue" href="https://t.me/mkszy123456">🛩 点此进入 TG 群</a>
-            <p class="tip">需 VPN · 这里有完整游戏截图</p>
+            <div class="grid">
+                <a class="btn btn-blue" href="https://t.me/mkszy123456789" target="_blank" rel="noopener">🛩 资源分享 ①</a>
+                <a class="btn btn-blue" href="https://t.me/mkszy12345678900" target="_blank" rel="noopener">🛩 资源分享 ②</a>
+                <a class="btn btn-blue" href="https://t.me/mkszy1234567890" target="_blank" rel="noopener">💬 聊天群 ①</a>
+                <a class="btn btn-blue" href="https://t.me/mkszy12345678" target="_blank" rel="noopener">💬 聊天群 ②</a>
+            </div>
+            <p class="tip">需 VPN · 资源群里有完整游戏截图，聊天群可以提问</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'s3')">QQ 频道 &amp; 群</button>
+        <button class="toggle-btn" onclick="toggle(this,'s3')">🐧 QQ 频道 &amp; 群</button>
         <div class="toggle-content" id="s3">
-            <a class="btn btn-blue" href="https://pd.qq.com/s/bgbxt1o5s?b=9">🐧 QQ 频道</a>
+            <a class="btn btn-blue" href="https://pd.qq.com/s/bgbxt1o5s?b=9" target="_blank" rel="noopener">🐧 QQ 频道</a>
             <p class="tip">群密码：<b>我爱祖国</b></p>
             <div class="grid">
-                <div class="grid-item"><div class="grid-label">群①</div>631328597</div>
-                <div class="grid-item"><div class="grid-label">群②</div>932246053</div>
-                <div class="grid-item"><div class="grid-label">群③</div>705945900</div>
-                <div class="grid-item"><div class="grid-label">群④</div>576824899</div>
-                <div class="grid-item"><div class="grid-label">群⑤</div>182034266</div>
-                <div class="grid-item"><div class="grid-label">群⑥</div>980059512</div>
+                <div class="grid-item" data-copy="631328597" title="点击复制群号"><div class="grid-label">群①</div>631328597</div>
+                <div class="grid-item" data-copy="932246053" title="点击复制群号"><div class="grid-label">群②</div>932246053</div>
+                <div class="grid-item" data-copy="705945900" title="点击复制群号"><div class="grid-label">群③</div>705945900</div>
+                <div class="grid-item" data-copy="576824899" title="点击复制群号"><div class="grid-label">群④</div>576824899</div>
+                <div class="grid-item" data-copy="182034266" title="点击复制群号"><div class="grid-label">群⑤</div>182034266</div>
+                <div class="grid-item" data-copy="980059512" title="点击复制群号"><div class="grid-label">群⑥</div>980059512</div>
             </div>
         </div>
     </div>
@@ -1104,37 +1417,155 @@
 
     <section class="panel" id="panel-guide" role="tabpanel" hidden>
 
-    <div class="card" id="guideCard">
-        <h2>📥 下载 &amp; 解压教程</h2>
+    <div class="page-nav" id="guideNav">
+        <button type="button" data-target="tut-start">🚀 怎么拿游戏</button>
+        <button type="button" data-target="tut-pwd">🔐 解压密码</button>
+        <button type="button" data-target="tut-fail">🧩 解压失败</button>
+        <button type="button" data-target="tut-phone">📱 手机模拟器</button>
+        <button type="button" data-target="tut-old">🌱 老资源</button>
+        <button type="button" data-target="tut-cat">🧭 序号含义</button>
+        <button type="button" data-target="tut-patch">🧰 汉化去码</button>
+    </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'dl1')">① 怎么下载？</button>
-        <div class="toggle-content" id="dl1">
-            <ul>
-                <li>保存分享里的<strong>所有分卷</strong>，少一个都解不开</li>
-                <li>电脑用 <strong>Bandizip</strong>，安卓用 <strong>ZArchiver Pro</strong></li>
-                <li>老资源：<strong>.torrent</strong> 用迅雷/UC 打开；<strong>txt</strong> 里复制磁力链接</li>
-            </ul>
-        </div>
-
-        <button class="toggle-btn" onclick="toggle(this,'dl2')">② 解压密码</button>
-        <div class="toggle-content" id="dl2">
-            <div class="pwd-box">
-                <div class="main-pwd">ytdhblkfcdhxla</div>
-                <div class="pwd-note">(一条大河波浪宽风吹稻花香两岸)</div>
-            </div>
-            <div class="pwd-box">
-                <div class="main-pwd">zsmldzgswszddf</div>
-                <div class="pwd-note">(这是美丽的祖国是我生长的地方)</div>
-            </div>
-            <div class="pwd-box">
-                <div class="main-pwd">fapforfun</div>
-                <div class="pwd-note">(磁力密码)</div>
-            </div>
+    <div class="card" id="tut-start">
+        <h2>🚀 三步拿到游戏</h2>
+        <ul class="step-list">
+            <li class="step-item">
+                <span class="step-num">1</span>
+                <div class="step-body">打开 <b>「云盘资源」</b>，<b>优先用迅雷</b>（2024 年就在分享，资源最全）。UC 备用，百度云是新建的号、资源较少 —— 按序号在百度云找不到，就去迅雷搜同一个序号。</div>
+            </li>
+            <li class="step-item">
+                <span class="step-num">2</span>
+                <div class="step-body">进入网盘里的 <b>【游戏目录合集】</b>，按 <b>序号</b> 找到想玩的游戏。<br>找不到就往下翻到该文件夹最底部。</div>
+            </li>
+            <li class="step-item">
+                <span class="step-num">3</span>
+                <div class="step-body">把这个序号文件夹里的 <b>所有分卷</b> 一起保存、下载，解压即可玩。</div>
+            </li>
+        </ul>
+        <div class="warn-box">
+            <b>老资源提示「已失效」？</b><br>
+            不是资源没了，是我原来分享资源的账号被封过。用本站「游戏目录」按序号查一下，或者回网盘里翻最下面的老资源文件夹，都能找到。
         </div>
     </div>
 
-    <div class="card">
-        <h2>⚠️ 游戏汉化去码指南</h2>
+    <div class="card" id="tut-pwd">
+        <h2>🔐 解压密码 &amp; 解压软件</h2>
+        <p class="tip">全站压缩包统一用下面三组密码。先试主密码，不行再试另外两组；点「复制」直接复制，别手打。</p>
+
+        <div class="pwd-box">
+            <div class="pwd-row">
+                <span class="main-pwd">ytdhblkfcdhxla</span>
+                <button class="copy-btn" type="button" data-copy="ytdhblkfcdhxla">复制</button>
+            </div>
+            <div class="pwd-note">主密码 · 一条大河波浪宽，风吹稻花香两岸</div>
+        </div>
+
+        <div class="pwd-box">
+            <div class="pwd-row">
+                <span class="main-pwd">zsmldzgswszddf</span>
+                <button class="copy-btn" type="button" data-copy="zsmldzgswszddf">复制</button>
+            </div>
+            <div class="pwd-note">副密码 · 这是美丽的祖国，是我生长的地方</div>
+        </div>
+
+        <div class="pwd-box">
+            <div class="pwd-row">
+                <span class="main-pwd">fapforfun</span>
+                <button class="copy-btn" type="button" data-copy="fapforfun">复制</button>
+            </div>
+            <div class="pwd-note">磁力密码 · 老资源磁力链接用</div>
+        </div>
+
+        <h3 style="margin-top:22px;">推荐解压软件</h3>
+        <div class="cat-list">
+            <div class="cat-item"><b>电脑 · Bandizip</b><span>免费，百度搜就能下；我的云盘里也放了安装包。</span></div>
+            <div class="cat-item"><b>安卓 · ZArchiver Pro</b><span>免费，应用商店或百度搜；云盘里也有。</span></div>
+        </div>
+        <div class="info-box">解压前先确认：所有分卷都在 <b>同一个文件夹</b> 里，且文件名前缀一致。</div>
+    </div>
+
+    <div class="card" id="tut-fail">
+        <h2>🧩 解压失败排查</h2>
+
+        <button class="toggle-btn" onclick="toggle(this,'f1')">① 提示「缺少分卷 / 无法解压」</button>
+        <div class="toggle-content" id="f1">
+            <p>分卷压缩包必须 <b>全部下载</b>：001、002、003… 少一个都解不开。</p>
+            <div class="code-block">正确：6.001 + 6.002 + 6.003 + 6.004 + ……</div>
+            <p class="attention">最常见原因：只下了 001，没下 002、003。</p>
+        </div>
+
+        <button class="toggle-btn" onclick="toggle(this,'f2')">② 提示「压缩包已损坏 / 操作出错」</button>
+        <div class="toggle-content" id="f2">
+            <p>多半是浏览器下载时给文件名加了 <b>(1) (2)</b> 之类的后缀，导致分卷对不上号。</p>
+            <div class="code-block">✅ 正确：6.001 / 6.002 / 6.003<br>❌ 错误：6(1).002 / 6(2).003</div>
+            <p>把这一组文件重命名成 <b>同一个前缀</b>（叫什么无所谓，比如都叫 6），后缀保持 001 / 002 / 003 连续，再解压。</p>
+        </div>
+
+        <button class="toggle-btn" onclick="toggle(this,'f3')">③ 提示「密码错误」</button>
+        <div class="toggle-content" id="f3">
+            <p>用 <b>复制粘贴</b>，不要手打（l 和 1、0 和 O 很容易看错）。</p>
+            <p>复制时注意别多带空格或换行。</p>
+            <p>还不行就换一组密码试试（主密码 / 副密码 / 磁力密码）。</p>
+        </div>
+    </div>
+
+    <div class="card" id="tut-phone">
+        <h2>📱 手机玩电脑游戏（模拟器）</h2>
+        <p class="tip">想在手机上跑电脑游戏，可以用下面的模拟器。安装包都在我的云盘里，具体设置教程百度搜名字即可。</p>
+        <div class="sim-list">
+            <div class="sim-item"><b>Winlator</b><span>电脑 32 / 64 位游戏</span></div>
+            <div class="sim-item"><b>Mobox</b><span>电脑 32 / 64 位游戏</span></div>
+            <div class="sim-item"><b>Mobox Edge</b><span>电脑 32 / 64 位游戏</span></div>
+            <div class="sim-item"><b>ExaGear</b><span>电脑 32 位游戏</span></div>
+            <div class="sim-item"><b>MTool</b><span>RPG 游戏<span class="tag">可挂汉化插件</span></span></div>
+            <div class="sim-item"><b>AopAop</b><span>RPG 游戏<span class="tag">可挂汉化插件</span></span></div>
+            <div class="sim-item"><b>JoiPlay</b><span>RPG 游戏</span></div>
+            <div class="sim-item"><b>Maldives</b><span>RPG 游戏</span></div>
+            <div class="sim-item"><b>Tyranor</b><span>RPG / galgame</span></div>
+            <div class="sim-item"><b>吉里吉里2（Kirikiroid2）</b><span>ADV / galgame</span></div>
+        </div>
+        <div class="info-box">MTool、AopAop 能识别汉化插件（外挂翻译），记得保持最新版，软件左上角一般有更新提示。</div>
+    </div>
+
+    <div class="card" id="tut-old">
+        <h2>🌱 老资源怎么用（种子 / 磁力）</h2>
+        <ul class="step-list">
+            <li class="step-item">
+                <span class="step-num">1</span>
+                <div class="step-body">
+                    <b>种子（.torrent）</b><br>
+                    只有几十 KB 的小文件。用迅雷 / UC / 百度 / 夸克等任意支持种子的软件打开，就能保存下载。
+                </div>
+            </li>
+            <li class="step-item">
+                <span class="step-num">2</span>
+                <div class="step-body">
+                    <b>文档（txt 里的磁力）</b><br>
+                    打开 txt 复制里面的磁力链接，形如 <code>magnet:?xt=urn:btih:30da667c…</code>，丢进上面任意一个支持磁力的软件即可。
+                </div>
+            </li>
+        </ul>
+        <div class="info-box">磁力链接解压时用<b>磁力密码</b>：fapforfun</div>
+    </div>
+
+    <div class="card" id="tut-cat">
+        <h2>🧭 序号含义</h2>
+        <p class="tip">游戏目录里的序号由「分类 + 批次 + 编号」组成，看第一位数字就知道是什么类型。</p>
+        <div class="cat-list">
+            <div class="cat-item"><b>1xxx</b><span>3D · 自由捏人 / 换装</span></div>
+            <div class="cat-item"><b>2xxx</b><span>互动 SLG · 经营养成 / ACT</span></div>
+            <div class="cat-item"><b>4xxx</b><span>galgame</span></div>
+            <div class="cat-item"><b>5xxx</b><span>RPG</span></div>
+            <div class="cat-item"><b>6xxx</b><span>安卓</span></div>
+        </div>
+        <div class="info-box">
+            序号第二位是<b>字母</b>的属于<b>新资源</b>（如 5C184）；<b>纯数字</b>的是<b>老资源</b>（如 1598）。
+        </div>
+    </div>
+
+    <div class="card" id="tut-patch">
+        <h2>🧰 游戏汉化去码指南</h2>
 
         <button class="toggle-btn" onclick="toggle(this,'hc1')">1️⃣ 前置条件：游戏路径不要有中文</button>
         <div class="toggle-content" id="hc1">
@@ -1183,11 +1614,16 @@
 
             <div class="video-box">
                 <h3>📺 虚幻引擎游戏 · 去码教程</h3>
-                <video controls>
-                    <source src="https://cdn.jsdelivr.net/gh/kingbosswang/video/bwhy去码视频教程.mp4" type="video/mp4">
+                <video id="dxVideo" controls preload="none" poster="video-poster.png">
+                    <source id="dxSource" src="https://gcore.jsdelivr.net/gh/kingbosswang/video/bwhy%E5%8E%BB%E7%A0%81%E8%A7%86%E9%A2%91%E6%95%99%E7%A8%8B.mp4" type="video/mp4">
                     您的浏览器不支持视频播放
                 </video>
-                <p class="video-tip">如加载缓慢，<a href="https://cdn.jsdelivr.net/gh/kingbosswang/video/bwhy去码视频教程.mp4" download>点击下载视频</a></p>
+                <p class="video-tip">
+                    <a href="#" id="dxRetry">↻ 换条线路重试</a>
+                    <span class="video-sep">·</span>
+                    <a id="dxDownload" href="https://gcore.jsdelivr.net/gh/kingbosswang/video/bwhy%E5%8E%BB%E7%A0%81%E8%A7%86%E9%A2%91%E6%95%99%E7%A8%8B.mp4" download target="_blank" rel="noopener">下载 / 另存视频</a>
+                </p>
+                <p class="video-note">视频存在 GitHub 上，国内网络偶尔连不上，点「换条线路」多试几次通常就能播。</p>
             </div>
         </div>
     </div>
@@ -1672,14 +2108,95 @@
         contents.forEach(el => el.classList.remove('show'));
         btns.forEach(el => el.classList.remove('open'));
 
-        const firstContent = document.querySelector('.toggle-content');
-        const firstBtn = document.querySelector('.toggle-btn');
-        if(firstContent && firstBtn){
-            firstContent.classList.add('show');
-            firstBtn.classList.add('open');
-        }
     };
+
+    // 教程页：页内快速跳转 + 一键复制密码
+    (function () {
+        const nav = document.getElementById('guideNav');
+        if (nav) {
+            nav.addEventListener('click', function (e) {
+                const b = e.target.closest('[data-target]');
+                if (!b) return;
+                const el = document.getElementById(b.dataset.target);
+                if (!el) return;
+                const y = el.getBoundingClientRect().top + window.pageYOffset - 56;
+                window.scrollTo({ top: y > 0 ? y : 0, behavior: 'smooth' });
+            });
+        }
+
+        document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const text = btn.dataset.copy;
+                const label = btn.textContent;
+                const done = function () {
+                    btn.classList.add('done');
+                    btn.textContent = '✓ 已复制';
+                    setTimeout(function () {
+                        btn.textContent = label;
+                        btn.classList.remove('done');
+                    }, 1500);
+                };
+                const fallback = function () {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); done(); } catch (err) { }
+                    document.body.removeChild(ta);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(fallback);
+                } else {
+                    fallback();
+                }
+            });
+        });
+    })();
 </script>
 
+<script>
+/* 去码视频：GitHub 直链在国内不稳定，内置多条线路手动/自动切换 */
+(function () {
+    var v = document.getElementById('dxVideo');
+    if (!v) return;
+    var src = document.getElementById('dxSource');
+    var retry = document.getElementById('dxRetry');
+    var dl = document.getElementById('dxDownload');
+    var FILE = 'bwhy%E5%8E%BB%E7%A0%81%E8%A7%86%E9%A2%91%E6%95%99%E7%A8%8B.mp4';
+    // 第 1 条是自己网站的直链（video 仓库开启 GitHub Pages 后可用，最稳）；
+    // 后面几条是 jsDelivr 的不同节点，国内哪个通就用哪个。
+    var SOURCES = [
+        'https://kingbosswang.github.io/video/' + FILE,
+        'https://gcore.jsdelivr.net/gh/kingbosswang/video/' + FILE,
+        'https://testingcf.jsdelivr.net/gh/kingbosswang/video/' + FILE,
+        'https://jsdelivr.b-cdn.net/gh/kingbosswang/video/' + FILE,
+        'https://cdn.jsdelivr.net/gh/kingbosswang/video/' + FILE
+    ];
+    var i = 0, autoCount = 0;
+
+    function url(h) { return SOURCES[h]; }
+
+    function apply() {
+        var u = url(HOSTS[i]);
+        src.src = u;
+        dl.href = u;
+        v.load();
+        retry.textContent = '↻ 换条线路（' + (i + 1) + '/' + SOURCES.length + '）';
+    }
+
+    function next(auto) {
+        if (auto && autoCount >= 3) return;
+        if (auto) autoCount++;
+        i = (i + 1) % SOURCES.length;
+        apply();
+    }
+
+    retry.addEventListener('click', function (e) { e.preventDefault(); autoCount = 0; next(false); });
+    v.addEventListener('error', function () { next(true); });
+    src.addEventListener('error', function () { next(true); });
+})();
+</script>
 </body>
 </html>
