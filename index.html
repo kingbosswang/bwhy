@@ -2431,13 +2431,15 @@
 </script>
 <script>
 /* ========== 留言板前端 ==========
-   把这个地址换成你自己部署出来的 Worker 地址（部署说明里有）
-   例如：https://bwhy-forum.1109922579.workers.dev
+   主地址走 Netlify 中转（国内可直连），备地址是 Cloudflare 原始地址
+   （开了加速器的用户走备地址会更快）
 */
-window.BWHY_API = 'https://bwhy-forum.1109922579.workers.dev';
+window.BWHY_API = 'https://deft-sunshine-89f75d.netlify.app';
+window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
 
 (function () {
     var API = (window.BWHY_API || '').replace(/\/$/, '');
+    var API_BACKUP = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
     if (!API) return;
 
     var $ = function (id) { return document.getElementById(id); };
@@ -2455,9 +2457,17 @@ window.BWHY_API = 'https://bwhy-forum.1109922579.workers.dev';
         });
     }
 
+    function toJSON(r) {
+        return r.json().catch(function () { return { ok: false, error: '服务返回异常' }; });
+    }
+
+    // 先走主地址（国内直连），失败再试备用地址（需要代理，但开了代理的用户会更快）
     function api(path, opt) {
-        return fetch(API + path, opt).then(function (r) {
-            return r.json().catch(function () { return { ok: false, error: '服务返回异常' }; });
+        return fetch(API + path, opt).then(toJSON).catch(function () {
+            if (!API_BACKUP) throw new Error('network');
+            var o2 = opt ? Object.assign({}, opt) : undefined;
+            if (o2 && o2.body && typeof o2.body === 'string') o2.body = o2.body;
+            return fetch(API_BACKUP + path, o2).then(toJSON);
         });
     }
 
