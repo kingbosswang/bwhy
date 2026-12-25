@@ -336,6 +336,86 @@
             margin-bottom: 8px;
         }
 
+        /* 教程卡片内的二级小标题（不再折叠，展开卡片即全部可见） */
+        .sub-head {
+            font-size: 1.02em;
+            font-weight: 700;
+            color: var(--accent-blue);
+            line-height: 1.5;
+            margin: 18px 0 8px;
+            padding-left: 10px;
+            border-left: 3px solid var(--accent-blue);
+        }
+        .sub-body { padding-left: 6px; }
+        .sub-body > p:first-child { margin-top: 0; }
+        .sub-body p { margin: 8px 0; }
+        .sub-body ul, .sub-body ol { padding-left: 20px; margin: 8px 0; }
+        .sub-body li { margin-bottom: 8px; }
+
+        /* ---- 教程卡片：统一折叠 ---- */
+        .card h2.fold-h {
+            border-bottom: none;
+            margin: 0;
+            padding: 0;
+            display: block;
+        }
+        .fold-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 0 0 10px;
+            border: none;
+            border-bottom: 3px solid var(--accent-blue);
+            background: none;
+            font: inherit;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: color .15s;
+        }
+        .fold-btn:hover { color: #2575fc; }
+        .fold-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 3px; border-radius: 4px; }
+        .fold-btn::after {
+            content: "";
+            flex: 0 0 auto;
+            margin-left: auto;
+            margin-right: 4px;
+            width: 9px;
+            height: 9px;
+            border-right: 2.5px solid #8b98a9;
+            border-bottom: 2.5px solid #8b98a9;
+            transform: translateY(-3px) rotate(45deg);
+            transition: transform .25s;
+        }
+        .fold-card:not(.open) .fold-btn::after { transform: rotate(-45deg); }
+        .fold-body {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows .3s ease;
+        }
+        .fold-card:not(.open) .fold-body { grid-template-rows: 0fr; }
+        .fold-inner { overflow: hidden; min-height: 0; }
+        .fold-inner > :first-child { margin-top: 14px; }
+
+        .guide-tools {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin: -10px 0 12px;
+        }
+        .guide-tools button {
+            border: 1px solid #e6e4f5;
+            background: rgba(255,255,255,.92);
+            color: #5b5570;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: .78em;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .guide-tools button:hover { border-color: #a855f7; color: #6a11cb; background: #fff; }
+
         .pwd-box {
             background: var(--highlight-bg);
             border-left: 4px solid #ffc107;
@@ -906,6 +986,17 @@
             margin-bottom: 16px;
         }
 
+        .support-text {
+            max-width: 520px;
+            margin: 0 auto 10px;
+            text-align: left;
+            font-size: .9em;
+            line-height: 1.85;
+            color: #4a5a4f;
+        }
+        .support-text p { margin: 0 0 8px; }
+        .support-text b { color: #2e7d32; }
+
         .qrcode-container {
             display: inline-block;
             background: white;
@@ -1246,6 +1337,294 @@
 
         .game-item.expanded .game-note { display: block; -webkit-line-clamp: unset; }
 
+        /* ---- 封面缩略图 ---- */
+        .game-thumb {
+            flex: 0 0 auto;
+            width: 96px;
+            height: 72px;
+            padding: 0;
+            border: 1px solid #e3e9f3;
+            border-radius: 9px;
+            background: #eef2f8;
+            overflow: hidden;
+            cursor: zoom-in;
+            transition: box-shadow .15s, transform .15s;
+        }
+        .game-thumb:hover { box-shadow: 0 4px 14px rgba(37, 117, 252, .22); transform: translateY(-1px); }
+        .game-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .game-top { margin-bottom: 3px; }
+        .game-top .code-badge { margin-top: 0; }
+
+        /* ---- 封面详情弹窗 ---- */
+        .cover-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(15, 18, 32, .62);
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+        .cover-modal[hidden] { display: none; }
+        .cover-dialog {
+            position: relative;
+            width: min(400px, 100%);
+            max-height: 92vh;
+            overflow: auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+        }
+        .cover-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(15, 18, 32, .55);
+            color: #fff;
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .cover-close:hover { background: rgba(15, 18, 32, .8); }
+        .cover-big {
+            display: block;
+            width: 100%;
+            max-height: 62vh;
+            object-fit: contain;
+            background: #eef2f8;
+        }
+        .cover-meta { padding: 14px 16px 16px; }
+        .cover-title {
+            font-size: 1em;
+            font-weight: 700;
+            line-height: 1.55;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+        .cover-note {
+            margin-top: 6px;
+            font-size: .82em;
+            line-height: 1.6;
+            color: #7b8798;
+            word-break: break-word;
+        }
+        .cover-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .cover-actions .code-badge { font-size: .82em; padding: 4px 10px; }
+        .cover-hint { font-size: .76em; color: #9aa7b8; }
+
+        /* ---- 标签筛选 / 收藏 / 网格视图 / 详情字段 ---- */
+        .feat-row { margin-top: 0; }
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 10px 0 2px;
+            padding: 9px 10px;
+            background: #f7f9ff;
+            border: 1px dashed #dbe4f6;
+            border-radius: 12px;
+        }
+        .tag-row[hidden] { display: none; }
+        .tag-row .label { font-size: .8em; color: #8b98a8; font-weight: 700; margin-right: 2px; }
+        .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag-chip {
+            border: 1px solid #dde5f2;
+            background: #fff;
+            color: #4a5a6a;
+            font-family: inherit;
+            font-size: .8em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: .15s;
+        }
+        .tag-chip:hover { border-color: #a9c4f5; color: #2575fc; }
+        .tag-chip.active { background: #2575fc; border-color: #2575fc; color: #fff; font-weight: 700; }
+        .tag-chip .cnt { margin-left: 4px; opacity: .65; font-size: .9em; }
+
+        .fav-btn {
+            flex: 0 0 auto;
+            align-self: flex-start;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: none;
+            background: none;
+            border-radius: 50%;
+            color: #c3ccd9;
+            font-size: 1.05em;
+            line-height: 1;
+            cursor: pointer;
+            transition: color .15s, background .15s;
+        }
+        .fav-btn:hover { color: #ff6b81; background: #fff0f3; }
+        .fav-btn.on { color: #ff4d6d; }
+        .fav-btn.modal-fav {
+            width: auto;
+            height: auto;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: .8em;
+            border: 1px solid #ffd3dc;
+            color: #ff4d6d;
+            background: #fff6f8;
+        }
+        .fav-btn.modal-fav.on { background: #ff4d6d; border-color: #ff4d6d; color: #fff; }
+
+        .game-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .game-tag {
+            font-size: .7em;
+            color: #6b7a90;
+            background: #f1f5fb;
+            border-radius: 4px;
+            padding: 1px 5px;
+            line-height: 1.5;
+        }
+        .game-tag.more { background: none; color: #9aa7b8; padding-left: 0; }
+
+        /* 网格视图 */
+        .game-list.grid-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .grid-view .game-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding: 0;
+            border: 1px solid #e8edf6;
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+            position: relative;
+            transition: box-shadow .15s, transform .15s;
+        }
+        .grid-view .game-item:hover { background: #fff; box-shadow: 0 8px 22px rgba(37,117,252,.14); transform: translateY(-2px); }
+        .grid-view .g-cover {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: linear-gradient(135deg, #2b2158, #4a2f86);
+            overflow: hidden;
+        }
+        .grid-view .g-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .grid-view .g-ph {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffd166;
+            font-weight: 700;
+            font-size: 1.1em;
+            letter-spacing: .5px;
+            font-family: "Courier New", monospace;
+        }
+        .grid-view .g-code {
+            position: absolute;
+            left: 6px;
+            top: 6px;
+            margin: 0;
+            background: rgba(255,255,255,.92);
+            border-color: transparent;
+        }
+        .grid-view .g-fav {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            background: rgba(255,255,255,.88);
+            width: 26px;
+            height: 26px;
+        }
+        .grid-view .g-body { padding: 8px 9px 10px; }
+        .grid-view .g-name {
+            font-size: .82em;
+            font-weight: 600;
+            line-height: 1.45;
+            color: var(--text-main);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .grid-view .game-tags { margin-top: 5px; }
+
+        /* 详情弹窗里的新字段 */
+        .cover-alt { margin-top: 4px; font-size: .8em; color: #8b98a9; line-height: 1.5; word-break: break-word; }
+        .cover-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .cover-chips .c-chip {
+            font-size: .74em;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eef4ff;
+            color: #2575fc;
+            font-weight: 600;
+        }
+        .cover-chips .c-chip.type { background: #f3edff; color: #6a11cb; }
+        .cover-info { margin-top: 8px; font-size: .78em; color: #7b8798; line-height: 1.6; }
+        .cover-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+        .cover-tags .t-chip {
+            font-size: .74em;
+            color: #5b6b82;
+            background: #f1f5fb;
+            border-radius: 6px;
+            padding: 2px 7px;
+            line-height: 1.5;
+        }
+        .detail-desc {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #e6eaf2;
+            font-size: .82em;
+            line-height: 1.75;
+            color: #4a5a6a;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .detail-desc.clamped { max-height: 240px; overflow: hidden; position: relative; }
+        .detail-desc.clamped::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 56px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
+        }
+        .desc-toggle {
+            display: block;
+            margin: 8px auto 0;
+            border: none;
+            background: #f1f5fb;
+            color: #2575fc;
+            font-family: inherit;
+            font-size: .78em;
+            font-weight: 600;
+            padding: 5px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .desc-toggle[hidden] { display: none; }
+        .desc-toggle:hover { background: #e4edff; }
+        .cover-big[hidden] { display: none; }
+
         mark {
             background: #ffe787;
             color: inherit;
@@ -1430,8 +1809,10 @@
             .card { padding: 18px 15px; }
             .catalog-badge { font-size: .58em; padding: 4px 9px; }
             .game-item { padding: 9px 4px; gap: 8px; }
+            .game-thumb { width: 78px; height: 59px; border-radius: 7px; }
             .game-name { font-size: .9em; }
             .code-badge { font-size: .72em; }
+            .cover-dialog { width: 100%; border-radius: 14px; }
             .pay-fab { right: 10px; bottom: 10px; }
             .pay-fab-card { width: 92px; padding: 4px 4px 5px; }
             .pay-fab-label { font-size: .64em; }
@@ -1571,9 +1952,23 @@
             <button class="chip-mini" data-kind="old" type="button">老资源（纯数字）</button>
         </div>
 
+        <div class="kind-row feat-row" id="featRow">
+            <span>内容：</span>
+            <button class="chip-mini" data-kind="img" type="button" id="kindImgChip">🖼 有封面</button>
+            <button class="chip-mini" data-kind="detail" type="button" id="kindDetailChip">📖 有简介</button>
+            <button class="chip-mini" data-kind="fav" type="button" id="kindFavChip">⭐ 我的收藏</button>
+            <button class="chip-mini" data-kind="recent" type="button" id="kindRecentChip">🕘 最近看过</button>
+        </div>
+
+        <div class="tag-row" id="tagRow" hidden>
+            <span class="label">标签</span>
+            <div class="tag-chips" id="tagChips"></div>
+        </div>
+
         <div class="result-bar">
             <span id="resultInfo">目录加载中…</span>
             <span class="result-actions">
+                <button class="link-btn" id="viewBtn" type="button" title="切换列表 / 网格视图">▦ 网格</button>
                 <button class="link-btn" id="sortBtn" type="button" aria-pressed="false" title="切换序号正序 / 倒序">⇅ 倒序</button>
                 <button class="link-btn" id="resetBtn" type="button">重置筛选</button>
             </span>
@@ -1604,8 +1999,14 @@
         <button type="button" data-target="tut-patch">🧰 汉化去码</button>
     </div>
 
-    <div class="card" id="tut-start">
-        <h2>🚀 三步拿到游戏</h2>
+    <div class="guide-tools">
+        <button type="button" id="foldAllOpen">全部展开</button>
+        <button type="button" id="foldAllClose">全部收起</button>
+    </div>
+
+    <div class="card fold-card open" id="tut-start">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-start-b">🚀 三步拿到游戏</button></h2>
+        <div class="fold-body" id="tut-start-b"><div class="fold-inner">
         <ul class="step-list">
             <li class="step-item">
                 <span class="step-num">1</span>
@@ -1624,10 +2025,12 @@
             <b>老资源提示「已失效」？</b><br>
             不是资源没了，是我原来分享资源的账号被封过。用本站「游戏目录」按序号查一下，或者回网盘里翻最下面的老资源文件夹，都能找到。
         </div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-pwd">
-        <h2>🔐 解压密码 &amp; 解压软件</h2>
+    <div class="card fold-card open" id="tut-pwd">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-pwd-b">🔐 解压密码 &amp; 解压软件</button></h2>
+        <div class="fold-body" id="tut-pwd-b"><div class="fold-inner">
         <p class="tip">全站压缩包统一用下面三组密码。先试主密码，不行再试另外两组；点「复制」直接复制，别手打。</p>
 
         <div class="pwd-box">
@@ -1660,35 +2063,39 @@
             <div class="cat-item"><b>安卓 · ZArchiver Pro</b><span>免费，应用商店或百度搜；云盘里也有。</span></div>
         </div>
         <div class="info-box">解压前先确认：所有分卷都在 <b>同一个文件夹</b> 里，且文件名前缀一致。</div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-fail">
-        <h2>🧩 解压失败排查</h2>
+    <div class="card fold-card open" id="tut-fail">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-fail-b">🧩 解压失败排查</button></h2>
+        <div class="fold-body" id="tut-fail-b"><div class="fold-inner">
 
-        <button class="toggle-btn" onclick="toggle(this,'f1')">① 提示「缺少分卷 / 无法解压」</button>
-        <div class="toggle-content" id="f1">
+        <div class="sub-head">① 提示「缺少分卷 / 无法解压」</div>
+        <div class="sub-body">
             <p>分卷压缩包必须 <b>全部下载</b>：001、002、003… 少一个都解不开。</p>
             <div class="code-block">正确：6.001 + 6.002 + 6.003 + 6.004 + ……</div>
             <p class="attention">最常见原因：只下了 001，没下 002、003。</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'f2')">② 提示「压缩包已损坏 / 操作出错」</button>
-        <div class="toggle-content" id="f2">
+        <div class="sub-head">② 提示「压缩包已损坏 / 操作出错」</div>
+        <div class="sub-body">
             <p>多半是浏览器下载时给文件名加了 <b>(1) (2)</b> 之类的后缀，导致分卷对不上号。</p>
             <div class="code-block">✅ 正确：6.001 / 6.002 / 6.003<br>❌ 错误：6(1).002 / 6(2).003</div>
             <p>把这一组文件重命名成 <b>同一个前缀</b>（叫什么无所谓，比如都叫 6），后缀保持 001 / 002 / 003 连续，再解压。</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'f3')">③ 提示「密码错误」</button>
-        <div class="toggle-content" id="f3">
+        <div class="sub-head">③ 提示「密码错误」</div>
+        <div class="sub-body">
             <p>用 <b>复制粘贴</b>，不要手打（l 和 1、0 和 O 很容易看错）。</p>
             <p>复制时注意别多带空格或换行。</p>
             <p>还不行就换一组密码试试（主密码 / 副密码 / 磁力密码）。</p>
         </div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-phone">
-        <h2>📱 手机玩电脑游戏（模拟器）</h2>
+    <div class="card fold-card open" id="tut-phone">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-phone-b">📱 手机玩电脑游戏（模拟器）</button></h2>
+        <div class="fold-body" id="tut-phone-b"><div class="fold-inner">
         <p class="tip">想在手机上跑电脑游戏，可以用下面的模拟器。安装包都在我的云盘里，具体设置教程百度搜名字即可。</p>
         <div class="sim-list">
             <div class="sim-item"><b>Winlator</b><span>电脑 32 / 64 位游戏</span></div>
@@ -1703,10 +2110,12 @@
             <div class="sim-item"><b>吉里吉里2（Kirikiroid2）</b><span>ADV / galgame</span></div>
         </div>
         <div class="info-box">MTool、AopAop 能识别汉化插件（外挂翻译），记得保持最新版，软件左上角一般有更新提示。</div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-old">
-        <h2>🌱 老资源怎么用（种子 / 磁力）</h2>
+    <div class="card fold-card open" id="tut-old">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-old-b">🌱 老资源怎么用（种子 / 磁力）</button></h2>
+        <div class="fold-body" id="tut-old-b"><div class="fold-inner">
         <ul class="step-list">
             <li class="step-item">
                 <span class="step-num">1</span>
@@ -1724,10 +2133,12 @@
             </li>
         </ul>
         <div class="info-box">磁力链接解压时用<b>磁力密码</b>：fapforfun</div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-cat">
-        <h2>🧭 序号含义</h2>
+    <div class="card fold-card open" id="tut-cat">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-cat-b">🧭 序号含义</button></h2>
+        <div class="fold-body" id="tut-cat-b"><div class="fold-inner">
         <p class="tip">游戏目录里的序号由「分类 + 批次 + 编号」组成，看第一位数字就知道是什么类型。</p>
         <div class="cat-list">
             <div class="cat-item"><b>1xxx</b><span>3D · 自由捏人 / 换装</span></div>
@@ -1739,21 +2150,23 @@
         <div class="info-box">
             序号第二位是<b>字母</b>的属于<b>新资源</b>（如 5C184）；<b>纯数字</b>的是<b>老资源</b>（如 1598）。
         </div>
+        </div></div>
     </div>
 
-    <div class="card" id="tut-patch">
-        <h2>🧰 游戏汉化去码指南</h2>
+    <div class="card fold-card open" id="tut-patch">
+        <h2 class="fold-h"><button class="fold-btn" type="button" aria-expanded="true" aria-controls="tut-patch-b">🧰 游戏汉化去码指南</button></h2>
+        <div class="fold-body" id="tut-patch-b"><div class="fold-inner">
 
-        <button class="toggle-btn" onclick="toggle(this,'hc1')">1️⃣ 前置条件：游戏路径不要有中文</button>
-        <div class="toggle-content" id="hc1">
+        <div class="sub-head">1️⃣ 前置条件：游戏路径不要有中文</div>
+        <div class="sub-body">
             <p>如果<strong>汉化、去码</strong>失败，注意游戏前置目录不要有中文。</p>
             <div class="code-block">✅ 正确：E:/youxi/666/404号室の性感マッサージ</div>
             <div class="code-block">❌ 错误：E:/游戏/好玩的/404号室の性感マッサージ</div>
             <p class="attention">有中文的路径一定改成英文！</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'hc2')">2️⃣ 确认游戏引擎类型</button>
-        <div class="toggle-content" id="hc2">
+        <div class="sub-head">2️⃣ 确认游戏引擎类型</div>
+        <div class="sub-body">
             <p>首先需要知道游戏引擎是什么：</p>
             <ul>
                 <li><strong>Unity 引擎</strong>：游戏目录有统一的 <code>Data</code> 文件夹，进游戏时有大大的 Unity Logo。</li>
@@ -1761,8 +2174,8 @@
             </ul>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'hc3')">3️⃣ 正式去码教程（重点）</button>
-        <div class="toggle-content" id="hc3">
+        <div class="sub-head">3️⃣ 正式去码教程（重点）</div>
+        <div class="sub-body">
             <p class="ok">→ Unity 引擎：我已经把去码补丁放好了，直接启动游戏就无码。</p>
 
             <p class="attention" style="margin-top:15px;">→ 虚幻引擎：我已经把去码补丁放好了，但需要你自己稍微设置一下，学会了以后都可以快速使用！</p>
@@ -1803,6 +2216,7 @@
                 <p class="video-note">视频存在 GitHub 上，国内网络偶尔连不上，点「换条线路」多试几次通常就能播。</p>
             </div>
         </div>
+        </div></div>
     </div>
 
     </section>
@@ -1866,6 +2280,11 @@
     <div class="payment-section" id="supportCard">
         <h3 class="payment-title">☕ 支持作者 · 微信支付</h3>
         <p class="payment-subtitle">您的支持是我持续更新的最大动力！</p>
+        <div class="support-text">
+            <p>做这个站是我一个人用业余时间在维护：整理目录、核对版本、搬运资源、写教程、修留言板，<b>全部是无偿的</b>，没收过大家一分钱。</p>
+            <p>说实话有时候挺累的，但看到大家能找到想玩的游戏，就觉得值。如果你愿意请我喝杯奶茶、给个小小的赞助，我会很感激——<b>你的支持是我继续更新、继续帮大家找游戏的最大动力</b>。</p>
+            <p>手头紧也没关系，把本站分享给需要的朋友，同样是在支持我 ❤️</p>
+        </div>
         <a class="qrcode-container" href="wechat-pay.png" download="不玩黄油-微信赞赏码.png" target="_blank">
             <img src="wechat-pay.png" alt="微信支付二维码" loading="lazy">
         </a>
@@ -1893,7 +2312,30 @@
     <button class="pay-fab-tab" id="payTab" type="button" aria-label="打开赞赏码">微信<br>赞赏</button>
 </div>
 
+<div class="cover-modal" id="coverModal" hidden>
+    <div class="cover-dialog" role="dialog" aria-modal="true" aria-label="游戏详情">
+        <button class="cover-close" id="coverClose" type="button" aria-label="关闭">✕</button>
+        <img class="cover-big" id="coverBig" src="" alt="">
+        <div class="cover-meta">
+            <div class="cover-title" id="coverTitle"></div>
+            <div class="cover-alt" id="coverAlt" hidden></div>
+            <div class="cover-chips" id="coverChips" hidden></div>
+            <div class="cover-info" id="coverInfo" hidden></div>
+            <div class="cover-tags" id="coverTags" hidden></div>
+            <div class="detail-desc" id="coverDesc" hidden></div>
+            <button class="desc-toggle" id="descToggle" type="button" hidden>展开全部 ▾</button>
+            <div class="cover-actions">
+                <button class="code-badge" id="coverCode" type="button" title="点击复制序号"></button>
+                <button class="fav-btn modal-fav" id="coverFav" type="button">♡ 收藏</button>
+                <span class="cover-hint">点序号复制，去网盘搜索</span>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="games.js"></script>
+<script src="images.js"></script>
+<script src="details.js"></script>
 <script>
     function toggle(btn, id){
         const el = document.getElementById(id);
@@ -1972,18 +2414,55 @@
         ];
         const CAT_OF = { '1': '3D', '2': 'SLG', '4': 'GAL', '5': 'RPG', '6': 'AND' };
 
+        /* 封面映射（images.js）与详情（details.js），没有文件时自动为空，页面照常显示文字 */
+        const IMG = window.GAME_IMAGES || {};
+        const DETAILS = window.GAME_DETAILS || {};
+
+        /* 本地存储：收藏 / 最近浏览 / 视图 */
+        function lsGet(k, def) {
+            try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; }
+            catch (e) { return def; }
+        }
+        function lsSet(k, v) {
+            try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { }
+        }
+        var favs = lsGet('bwhy_fav', []);
+        if (!Array.isArray(favs)) favs = [];
+        var recents = lsGet('bwhy_recent', []);
+        if (!Array.isArray(recents)) recents = [];
+        var viewMode = lsGet('bwhy_view', 'list') === 'grid' ? 'grid' : 'list';
+
         /* 序号第二位的字母即分组：1A001 -> A；纯数字老资源没有字母 */
+        /* details.js 用紧凑字段：t标题 a外文名 y类型 v版本 d日期 rRJ c社团 dv开发 pb发行 g标签 h有简介；兼容旧的可读字段 */
+        function normDetail(raw) {
+            if (!raw) return null;
+            return {
+                title: raw.t || raw.title || '', alt: raw.a || raw.alt || '',
+                type: raw.y || raw.type || '', ver: raw.v || raw.ver || '',
+                date: raw.d || raw.date || '', rj: raw.r || raw.rj || '',
+                circle: raw.c || raw.circle || '', dev: raw.dv || raw.dev || '',
+                pub: raw.pb || raw.pub || '',
+                tags: Array.isArray(raw.g) ? raw.g : (Array.isArray(raw.tags) ? raw.tags : []),
+                hasDesc: !!(raw.h || raw.desc), desc: raw.desc || ''
+            };
+        }
         const items = data.items.map(function (row) {
             var c = row[0] || '', n = row[1] || '', o = row[2] || '';
             var m = /^\d([A-Za-z])/.exec(c);
+            var d = normDetail(DETAILS[c]);
             return {
                 c: c, n: n, o: o,
                 cat: CAT_OF[c.charAt(0)] || 'AND',
                 old: /^\d+$/.test(c),
                 letter: m ? m[1].toUpperCase() : '',
-                key: (c + ' ' + n + ' ' + o).toLowerCase()
+                img: IMG[c] || '',
+                detail: d,
+                tags: d ? d.tags : [],
+                key: (c + ' ' + n + ' ' + o + (d ? ' ' + d.title + ' ' + d.alt + ' ' + d.tags.join(' ') : '')).toLowerCase()
             };
         });
+        const byCode = {};
+        items.forEach(function (it) { byCode[it.c] = it; });
 
         const counts = { all: items.length };
         const letterCounts = {};
@@ -1994,7 +2473,7 @@
             map[it.letter] = (map[it.letter] || 0) + 1;
         });
 
-        const state = { q: '', cat: 'all', kind: 'all', letter: 'all', desc: false, page: 1 };
+        const state = { q: '', cat: 'all', kind: 'all', letter: 'all', desc: false, page: 1, tags: [] };
         let filtered = items.slice();
         let tokens = [];
 
@@ -2004,8 +2483,13 @@
         const letterRow  = document.getElementById('letterRow');
         const letterChips = document.getElementById('letterChips');
         const kindRow    = document.querySelector('.kind-row');
+        const featRow    = document.getElementById('featRow');
+        const tagRow     = document.getElementById('tagRow');
+        const tagChips   = document.getElementById('tagChips');
+        const viewBtn    = document.getElementById('viewBtn');
         const resultInfo = document.getElementById('resultInfo');
         const emptyEl    = document.getElementById('emptyState');
+        const emptyHTML  = emptyEl.innerHTML;
         const pagerEl    = document.getElementById('pager');
         const toastEl    = document.getElementById('toast');
 
@@ -2016,6 +2500,41 @@
             '<span>✅ 持续整理中</span>';
         document.getElementById('catalogBadge').textContent = items.length + ' 款';
         if (data.updated) document.getElementById('catalogDate').textContent = data.updated;
+
+        /* 内容筛选按钮上的数量 */
+        var coverCount = items.filter(function (it) { return !!it.img; }).length;
+        var detailCount = items.filter(function (it) { return !!it.detail; }).length;
+        var kindImgChip = document.getElementById('kindImgChip');
+        var kindDetailChip = document.getElementById('kindDetailChip');
+        var kindFavChip = document.getElementById('kindFavChip');
+        var kindRecentChip = document.getElementById('kindRecentChip');
+        if (kindImgChip) { kindImgChip.textContent = '🖼 有封面 ' + coverCount; if (!coverCount) kindImgChip.hidden = true; }
+        if (kindDetailChip) { kindDetailChip.textContent = '📖 有简介 ' + detailCount; if (!detailCount) kindDetailChip.hidden = true; }
+        function syncFavCounts() {
+            if (kindFavChip) kindFavChip.textContent = '⭐ 我的收藏 ' + favs.length;
+            if (kindRecentChip) kindRecentChip.textContent = '🕘 最近看过 ' + recents.length;
+        }
+        syncFavCounts();
+
+        /* 标签云：出现次数最多的前 18 个 */
+        var tagCounts = {};
+        items.forEach(function (it) {
+            it.tags.forEach(function (t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
+        });
+        var topTags = Object.keys(tagCounts).sort(function (a, b) {
+            return tagCounts[b] - tagCounts[a] || (a < b ? -1 : a > b ? 1 : 0);
+        }).slice(0, 18);
+        function renderTagChips() {
+            if (!topTags.length) { tagRow.hidden = true; return; }
+            var html = '';
+            topTags.forEach(function (t) {
+                html += '<button class="tag-chip' + (state.tags.indexOf(t) >= 0 ? ' active' : '') +
+                    '" type="button" data-tag="' + esc(t) + '">#' + esc(t) +
+                    '<span class="cnt">' + tagCounts[t] + '</span></button>';
+            });
+            tagChips.innerHTML = html;
+            tagRow.hidden = false;
+        }
 
         /* ---- 分类按钮 ---- */
         CATS.forEach(function (cat) {
@@ -2107,12 +2626,59 @@
         }
 
         /* ---- 渲染 ---- */
+        function favBtnHTML(it, extraCls) {
+            var on = favs.indexOf(it.c) !== -1;
+            return '<button class="fav-btn' + (extraCls ? ' ' + extraCls : '') + (on ? ' on' : '') +
+                '" type="button" data-code="' + esc(it.c) + '" title="' + (on ? '取消收藏' : '收藏') +
+                '" aria-label="' + (on ? '取消收藏' : '收藏') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+                (on ? '♥' : '♡') + '</button>';
+        }
+
+        function tagsHTML(it, max) {
+            if (!it.tags.length) return '';
+            var html = '<div class="game-tags">';
+            it.tags.slice(0, max).forEach(function (t) {
+                html += '<span class="game-tag">#' + esc(t) + '</span>';
+            });
+            if (it.tags.length > max) html += '<span class="game-tag more">+' + (it.tags.length - max) + '</span>';
+            return html + '</div>';
+        }
+
         function itemHTML(it) {
             var note = it.o ? '<div class="game-note">' + hl(it.o, tokens) + '</div>' : '';
-            return '<div class="game-item">' +
+            if (it.img) {
+                return '<div class="game-item has-cover" data-code="' + esc(it.c) + '">' +
+                    '<button class="game-thumb" type="button" data-code="' + esc(it.c) + '" title="查看详情" aria-label="查看详情">' +
+                        '<img loading="lazy" decoding="async" src="' + esc(it.img) + '" alt="" ' +
+                        'onerror="this.closest(\'.game-thumb\').remove()">' +
+                    '</button>' +
+                    '<div class="game-body">' +
+                        '<div class="game-top">' +
+                            '<button class="code-badge" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
+                        '</div>' +
+                        '<div class="game-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 3) + note +
+                    '</div>' + favBtnHTML(it) +
+                '</div>';
+            }
+            return '<div class="game-item" data-code="' + esc(it.c) + '">' +
                 '<button class="code-badge" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
                 '<div class="game-body">' +
-                    '<div class="game-name">' + hl(it.n, tokens) + '</div>' + note +
+                    '<div class="game-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 3) + note +
+                '</div>' + favBtnHTML(it) +
+            '</div>';
+        }
+
+        function gridItemHTML(it) {
+            var cover = it.img
+                ? '<img loading="lazy" decoding="async" src="' + esc(it.img) + '" alt="" onerror="this.style.display=\'none\'">'
+                : '<span class="g-ph">' + esc(it.c) + '</span>';
+            return '<div class="game-item g-card" data-code="' + esc(it.c) + '">' +
+                '<div class="g-cover">' + cover +
+                    '<button class="code-badge g-code" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
+                    favBtnHTML(it, 'g-fav') +
+                '</div>' +
+                '<div class="g-body">' +
+                    '<div class="g-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 2) +
                 '</div>' +
             '</div>';
         }
@@ -2157,11 +2723,22 @@
 
             var start = (state.page - 1) * PAGE;
             var end = Math.min(start + PAGE, filtered.length);
+            var grid = viewMode === 'grid';
             var html = '';
-            for (var i = start; i < end; i++) html += itemHTML(filtered[i]);
+            for (var i = start; i < end; i++) html += grid ? gridItemHTML(filtered[i]) : itemHTML(filtered[i]);
+            listEl.classList.toggle('grid-view', grid);
             listEl.innerHTML = html;
 
             emptyEl.hidden = filtered.length !== 0;
+            if (filtered.length === 0) {
+                if (state.kind === 'fav') {
+                    emptyEl.innerHTML = '<span class="big">⭐</span>还没有收藏<br>点条目右边的 ♡ 就能收藏，存在你自己的浏览器里';
+                } else if (state.kind === 'recent') {
+                    emptyEl.innerHTML = '<span class="big">🕘</span>还没看过详情<br>点任意游戏打开详情后，这里会记住你最近看过的';
+                } else {
+                    emptyEl.innerHTML = emptyHTML;
+                }
+            }
             resultInfo.textContent = filtered.length === 0
                 ? '没有匹配结果'
                 : '共 ' + filtered.length + ' 款 · 第 ' + state.page + ' / ' + total + ' 页';
@@ -2175,13 +2752,26 @@
                 if (state.cat !== 'all' && it.cat !== state.cat) return false;
                 if (state.kind === 'old' && !it.old) return false;
                 if (state.kind === 'new' && it.old) return false;
+                if (state.kind === 'img' && !it.img) return false;
+                if (state.kind === 'detail' && !it.detail) return false;
+                if (state.kind === 'fav' && favs.indexOf(it.c) === -1) return false;
+                if (state.kind === 'recent' && recents.indexOf(it.c) === -1) return false;
                 if (state.letter !== 'all' && it.letter !== state.letter) return false;
+                for (var t = 0; t < state.tags.length; t++) {
+                    if (it.tags.indexOf(state.tags[t]) === -1) return false;
+                }
                 for (var i = 0; i < tokens.length; i++) {
                     if (it.key.indexOf(tokens[i]) === -1) return false;
                 }
                 return true;
             });
-            if (state.desc) filtered.reverse();
+            if (state.kind === 'recent') {
+                filtered.sort(function (a, b) { return recents.indexOf(a.c) - recents.indexOf(b.c); });
+            } else if (state.kind === 'fav') {
+                filtered.sort(function (a, b) { return favs.indexOf(a.c) - favs.indexOf(b.c); });
+            } else if (state.desc) {
+                filtered.reverse();
+            }
             buildLetters();
             state.page = 1;
             renderPage();
@@ -2227,16 +2817,57 @@
             apply();
         });
 
-        kindRow.addEventListener('click', function (e) {
+        function onKindClick(e) {
             var btn = e.target.closest('.chip-mini');
             if (!btn) return;
             state.kind = btn.dataset.kind;
             if (state.kind === 'old') state.letter = 'all';
-            kindRow.querySelectorAll('.chip-mini').forEach(function (b) {
-                b.classList.toggle('active', b === btn);
+            document.querySelectorAll('.chip-mini').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.kind === state.kind);
             });
             apply();
+        }
+        kindRow.addEventListener('click', onKindClick);
+        featRow.addEventListener('click', onKindClick);
+
+        tagChips.addEventListener('click', function (e) {
+            var btn = e.target.closest('.tag-chip');
+            if (!btn) return;
+            var t = btn.getAttribute('data-tag');
+            var i = state.tags.indexOf(t);
+            if (i >= 0) state.tags.splice(i, 1); else state.tags.push(t);
+            renderTagChips();
+            apply();
         });
+
+        function syncViewBtn() {
+            viewBtn.textContent = viewMode === 'grid' ? '☰ 列表' : '▦ 网格';
+            viewBtn.title = viewMode === 'grid' ? '切换到列表视图' : '切换到网格视图';
+        }
+        viewBtn.addEventListener('click', function () {
+            viewMode = viewMode === 'grid' ? 'list' : 'grid';
+            lsSet('bwhy_view', viewMode);
+            syncViewBtn();
+            renderPage();
+        });
+        syncViewBtn();
+
+        /* 收藏 */
+        function toggleFav(code) {
+            var i = favs.indexOf(code);
+            if (i >= 0) favs.splice(i, 1); else favs.unshift(code);
+            lsSet('bwhy_fav', favs);
+            syncFavCounts();
+            var on = favs.indexOf(code) !== -1;
+            listEl.querySelectorAll('.fav-btn[data-code="' + code + '"]').forEach(function (b) {
+                b.classList.toggle('on', on);
+                b.textContent = on ? '♥' : '♡';
+                b.title = on ? '取消收藏' : '收藏';
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            if (!modalEl.hidden && coverCodeEl.textContent === code) syncModalFav(code);
+            if (state.kind === 'fav') apply();
+        }
 
         document.getElementById('resetBtn').addEventListener('click', function () {
             searchEl.value = '';
@@ -2246,13 +2877,15 @@
             state.letter = 'all';
             state.desc = false;
             state.page = 1;
+            state.tags = [];
             clearEl.classList.remove('show');
             catChips.querySelectorAll('.chip').forEach(function (b) {
                 b.classList.toggle('active', b.dataset.cat === 'all');
             });
-            kindRow.querySelectorAll('.chip-mini').forEach(function (b) {
+            document.querySelectorAll('.chip-mini').forEach(function (b) {
                 b.classList.toggle('active', b.dataset.kind === 'all');
             });
+            renderTagChips();
             syncSortBtn();
             apply();
         });
@@ -2282,15 +2915,183 @@
         });
 
         listEl.addEventListener('click', function (e) {
+            var fav = e.target.closest('.fav-btn');
+            if (fav) { toggleFav(fav.getAttribute('data-code')); return; }
             var badge = e.target.closest('.code-badge');
             if (badge) {
                 copyText(badge.textContent.trim());
                 return;
             }
             var item = e.target.closest('.game-item');
-            if (item) item.classList.toggle('expanded');
+            if (!item) return;
+            var it = byCode[item.getAttribute('data-code')];
+            if (it && (it.detail || it.img)) { openDetail(it); return; }
+            item.classList.toggle('expanded');
         });
 
+        /* ---- 详情弹窗 ---- */
+        var modalEl  = document.getElementById('coverModal');
+        var coverImg = document.getElementById('coverBig');
+        var coverTitleEl = document.getElementById('coverTitle');
+        var coverAltEl   = document.getElementById('coverAlt');
+        var coverChipsEl = document.getElementById('coverChips');
+        var coverInfoEl  = document.getElementById('coverInfo');
+        var coverTagsEl  = document.getElementById('coverTags');
+        var coverDescEl  = document.getElementById('coverDesc');
+        var descToggleEl = document.getElementById('descToggle');
+        var coverCodeEl  = document.getElementById('coverCode');
+        var coverFavEl   = document.getElementById('coverFav');
+        var coverDialog  = modalEl.querySelector('.cover-dialog');
+        var curDetail = null;
+
+        function syncModalFav(code) {
+            var on = favs.indexOf(code) !== -1;
+            coverFavEl.classList.toggle('on', on);
+            coverFavEl.textContent = on ? '♥ 已收藏' : '♡ 收藏';
+        }
+
+        function pushRecent(code) {
+            var i = recents.indexOf(code);
+            if (i >= 0) recents.splice(i, 1);
+            recents.unshift(code);
+            if (recents.length > 60) recents.length = 60;
+            lsSet('bwhy_recent', recents);
+            syncFavCounts();
+        }
+
+        /* 简介按需加载：desc0.js..desc11.js（编号 = 序号字符编码之和 % 12，与 build_details.py 一致） */
+        var descLoading = {};
+        function descChunkNo(code) {
+            var s = 0;
+            for (var i = 0; i < code.length; i++) s += code.charCodeAt(i);
+            return s % 12;
+        }
+        function ensureDesc(it, cb) {
+            var d = it.detail;
+            if (!d || !d.hasDesc || d.desc) { if (cb) cb(); return; }
+            var ci = descChunkNo(it.c);
+            var deliver = function () {
+                var chunk = (window.GAME_DESCS || {})[ci] || {};
+                d.desc = chunk[it.c] || '';
+                if (cb) cb();
+            };
+            if (window.GAME_DESCS && window.GAME_DESCS[ci]) { deliver(); return; }
+            if (descLoading[ci]) { descLoading[ci].push(deliver); return; }
+            descLoading[ci] = [deliver];
+            var sc = document.createElement('script');
+            sc.src = 'desc' + ci + '.js';
+            sc.onload = function () {
+                var q = descLoading[ci] || []; descLoading[ci] = null;
+                q.forEach(function (f) { f(); });
+            };
+            sc.onerror = function () {
+                var q = descLoading[ci] || []; descLoading[ci] = null;
+                q.forEach(function (f) { f(); });
+            };
+            document.head.appendChild(sc);
+        }
+
+        function setDesc(desc) {
+            coverDescEl.textContent = desc;
+            coverDescEl.hidden = !desc;
+            coverDescEl.classList.remove('clamped');
+            descToggleEl.hidden = true;
+            descToggleEl.textContent = '展开全部 ▾';
+            if (desc) {
+                requestAnimationFrame(function () {
+                    if (coverDescEl.scrollHeight > 300) {
+                        coverDescEl.classList.add('clamped');
+                        descToggleEl.hidden = false;
+                    }
+                });
+            }
+        }
+
+        function openDetail(it) {
+            var d = it.detail;
+            curDetail = it;
+            /* 封面 */
+            if (it.img) {
+                coverImg.src = it.img;
+                coverImg.alt = (d && d.title) || it.n;
+                coverImg.hidden = false;
+            } else {
+                coverImg.hidden = true;
+                coverImg.removeAttribute('src');
+            }
+            /* 标题 / 外文名 */
+            coverTitleEl.textContent = String((d && d.title) || it.n).replace(/\n/g, ' ');
+            var alt = (d && d.alt) || '';
+            coverAltEl.textContent = alt;
+            coverAltEl.hidden = !alt;
+            /* 类型 / 版本 */
+            var chips = '';
+            if (d && d.type) chips += '<span class="c-chip type">【' + esc(d.type) + '】</span>';
+            if (d && d.ver) chips += '<span class="c-chip">' + esc(d.ver) + '</span>';
+            if (!d && it.o) chips += '<span class="c-chip type">' + esc(it.o) + '</span>';
+            coverChipsEl.innerHTML = chips;
+            coverChipsEl.hidden = !chips;
+            /* 发售日 / RJ / 社团 / 开发发行 */
+            var info = [];
+            if (d && d.date) info.push('📅 ' + d.date);
+            if (d && d.rj) info.push('🆔 ' + d.rj);
+            if (d && d.circle) info.push('🏷 ' + d.circle);
+            if (d && d.dev) info.push('🛠 ' + d.dev);
+            if (d && d.pub && d.pub !== d.dev) info.push('📦 ' + d.pub);
+            coverInfoEl.textContent = info.join('　');
+            coverInfoEl.hidden = !info.length;
+            /* 标签 */
+            if (d && d.tags && d.tags.length) {
+                coverTagsEl.innerHTML = d.tags.map(function (t) {
+                    return '<span class="t-chip">#' + esc(t) + '</span>';
+                }).join('');
+                coverTagsEl.hidden = false;
+            } else {
+                coverTagsEl.innerHTML = '';
+                coverTagsEl.hidden = true;
+            }
+            /* 简介（按需加载分块；过长时折叠，可展开/收起） */
+            if (d && d.hasDesc && !d.desc) {
+                coverDescEl.textContent = '简介加载中…';
+                coverDescEl.hidden = false;
+                coverDescEl.classList.remove('clamped');
+                descToggleEl.hidden = true;
+                ensureDesc(it, function () { if (curDetail === it) setDesc(d.desc || ''); });
+            } else {
+                setDesc((d && d.desc) || '');
+            }
+            /* 序号 / 收藏 */
+            coverCodeEl.textContent = it.c;
+            syncModalFav(it.c);
+            pushRecent(it.c);
+            modalEl.hidden = false;
+            coverDialog.scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCover() {
+            modalEl.hidden = true;
+            coverImg.src = '';
+            document.body.style.overflow = '';
+        }
+
+        descToggleEl.addEventListener('click', function () {
+            var clamped = coverDescEl.classList.toggle('clamped');
+            descToggleEl.textContent = clamped ? '展开全部 ▾' : '收起 ▴';
+        });
+        coverFavEl.addEventListener('click', function () {
+            if (curDetail) toggleFav(curDetail.c);
+        });
+        modalEl.addEventListener('click', function (e) {
+            if (e.target === modalEl) closeCover();
+        });
+        document.getElementById('coverClose').addEventListener('click', closeCover);
+        coverCodeEl.addEventListener('click', function () { copyText(coverCodeEl.textContent.trim()); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modalEl.hidden) closeCover();
+        });
+
+        renderTagChips();
         apply();
     })();
 
@@ -2341,8 +3142,30 @@
 
     };
 
-    // 教程页：页内快速跳转 + 一键复制密码
+    // 教程页：卡片折叠 + 页内快速跳转 + 一键复制密码
     (function () {
+        function setFold(card, open) {
+            card.classList.toggle('open', open);
+            const btn = card.querySelector('.fold-btn');
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        document.querySelectorAll('.fold-card').forEach(function (card) {
+            const btn = card.querySelector('.fold-btn');
+            if (btn) btn.addEventListener('click', function () {
+                setFold(card, !card.classList.contains('open'));
+            });
+        });
+
+        const allOpen = document.getElementById('foldAllOpen');
+        const allClose = document.getElementById('foldAllClose');
+        if (allOpen) allOpen.addEventListener('click', function () {
+            document.querySelectorAll('.fold-card').forEach(function (c) { setFold(c, true); });
+        });
+        if (allClose) allClose.addEventListener('click', function () {
+            document.querySelectorAll('.fold-card').forEach(function (c) { setFold(c, false); });
+        });
+
         const nav = document.getElementById('guideNav');
         if (nav) {
             nav.addEventListener('click', function (e) {
@@ -2350,6 +3173,7 @@
                 if (!b) return;
                 const el = document.getElementById(b.dataset.target);
                 if (!el) return;
+                if (el.classList.contains('fold-card')) setFold(el, true);
                 const y = el.getBoundingClientRect().top + window.pageYOffset - 56;
                 window.scrollTo({ top: y > 0 ? y : 0, behavior: 'smooth' });
             });
