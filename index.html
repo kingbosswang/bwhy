@@ -1372,6 +1372,9 @@
         .cover-dialog {
             position: relative;
             width: min(400px, 100%);
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
             max-height: 92vh;
             overflow: auto;
             background: #fff;
@@ -1379,21 +1382,19 @@
             box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
         }
         .cover-close {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            z-index: 2;
-            width: 32px;
-            height: 32px;
-            border: none;
-            border-radius: 50%;
-            background: rgba(15, 18, 32, .55);
-            color: #fff;
-            font-size: 15px;
+            flex: none;
+            margin-left: auto;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #e3e8f2;
+            border-radius: 999px;
+            background: #f4f6fb;
+            color: #5b6b80;
+            font-size: 16px;
             line-height: 1;
             cursor: pointer;
         }
-        .cover-close:hover { background: rgba(15, 18, 32, .8); }
+        .cover-close:hover { background: #e9eef8; color: #223; }
         .cover-big {
             display: block;
             width: 100%;
@@ -1418,12 +1419,15 @@
         }
         .cover-actions {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
-            margin-top: 12px;
+            margin: 0 0 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eef1f7;
         }
-        .cover-actions .code-badge { font-size: .82em; padding: 4px 10px; }
-        .cover-hint { font-size: .76em; color: #9aa7b8; }
+        .cover-actions .code-badge { font-size: .86em; padding: 5px 12px; }
+        .cover-hint { flex-basis: 100%; font-size: .76em; color: #9aa7b8; }
 
         /* ---- 标签筛选 / 收藏 / 网格视图 / 详情字段 ---- */
         .feat-row { margin-top: 0; }
@@ -1598,31 +1602,6 @@
             white-space: pre-wrap;
             word-break: break-word;
         }
-        .detail-desc.clamped { max-height: 240px; overflow: hidden; position: relative; }
-        .detail-desc.clamped::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 56px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
-        }
-        .desc-toggle {
-            display: block;
-            margin: 8px auto 0;
-            border: none;
-            background: #f1f5fb;
-            color: #2575fc;
-            font-family: inherit;
-            font-size: .78em;
-            font-weight: 600;
-            padding: 5px 16px;
-            border-radius: 999px;
-            cursor: pointer;
-        }
-        .desc-toggle[hidden] { display: none; }
-        .desc-toggle:hover { background: #e4edff; }
         .cover-big[hidden] { display: none; }
 
         mark {
@@ -2314,21 +2293,20 @@
 
 <div class="cover-modal" id="coverModal" hidden>
     <div class="cover-dialog" role="dialog" aria-modal="true" aria-label="游戏详情">
-        <button class="cover-close" id="coverClose" type="button" aria-label="关闭">✕</button>
         <img class="cover-big" id="coverBig" src="" alt="">
         <div class="cover-meta">
+            <div class="cover-actions">
+                <button class="code-badge" id="coverCode" type="button" title="点击复制序号"></button>
+                <button class="fav-btn modal-fav" id="coverFav" type="button">♡ 收藏</button>
+                <button class="cover-close" id="coverClose" type="button" aria-label="关闭">✕</button>
+                <span class="cover-hint">点序号复制，去网盘搜索</span>
+            </div>
             <div class="cover-title" id="coverTitle"></div>
             <div class="cover-alt" id="coverAlt" hidden></div>
             <div class="cover-chips" id="coverChips" hidden></div>
             <div class="cover-info" id="coverInfo" hidden></div>
             <div class="cover-tags" id="coverTags" hidden></div>
             <div class="detail-desc" id="coverDesc" hidden></div>
-            <button class="desc-toggle" id="descToggle" type="button" hidden>展开全部 ▾</button>
-            <div class="cover-actions">
-                <button class="code-badge" id="coverCode" type="button" title="点击复制序号"></button>
-                <button class="fav-btn modal-fav" id="coverFav" type="button">♡ 收藏</button>
-                <span class="cover-hint">点序号复制，去网盘搜索</span>
-            </div>
         </div>
     </div>
 </div>
@@ -2938,7 +2916,6 @@
         var coverInfoEl  = document.getElementById('coverInfo');
         var coverTagsEl  = document.getElementById('coverTags');
         var coverDescEl  = document.getElementById('coverDesc');
-        var descToggleEl = document.getElementById('descToggle');
         var coverCodeEl  = document.getElementById('coverCode');
         var coverFavEl   = document.getElementById('coverFav');
         var coverDialog  = modalEl.querySelector('.cover-dialog');
@@ -2994,17 +2971,6 @@
         function setDesc(desc) {
             coverDescEl.textContent = desc;
             coverDescEl.hidden = !desc;
-            coverDescEl.classList.remove('clamped');
-            descToggleEl.hidden = true;
-            descToggleEl.textContent = '展开全部 ▾';
-            if (desc) {
-                requestAnimationFrame(function () {
-                    if (coverDescEl.scrollHeight > 300) {
-                        coverDescEl.classList.add('clamped');
-                        descToggleEl.hidden = false;
-                    }
-                });
-            }
         }
 
         function openDetail(it) {
@@ -3054,9 +3020,7 @@
             if (d && d.hasDesc && !d.desc) {
                 coverDescEl.textContent = '简介加载中…';
                 coverDescEl.hidden = false;
-                coverDescEl.classList.remove('clamped');
-                descToggleEl.hidden = true;
-                ensureDesc(it, function () { if (curDetail === it) setDesc(d.desc || ''); });
+                        ensureDesc(it, function () { if (curDetail === it) setDesc(d.desc || ''); });
             } else {
                 setDesc((d && d.desc) || '');
             }
@@ -3075,10 +3039,6 @@
             document.body.style.overflow = '';
         }
 
-        descToggleEl.addEventListener('click', function () {
-            var clamped = coverDescEl.classList.toggle('clamped');
-            descToggleEl.textContent = clamped ? '展开全部 ▾' : '收起 ▴';
-        });
         coverFavEl.addEventListener('click', function () {
             if (curDetail) toggleFav(curDetail.c);
         });
