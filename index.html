@@ -1268,10 +1268,171 @@
             flex-shrink: 0;
         }
 
-        #sortBtn.on {
+        #sortBtn.on,
+        #timeBtn.on {
             color: #6a11cb;
             font-weight: 700;
         }
+
+        /* ---- 最近更新区块 ---- */
+        .recent-box {
+            margin: 12px 0 4px;
+            padding: 12px 12px 10px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #f3f7ff 0%, #fafcff 100%);
+            border: 1px solid #dbe7ff;
+        }
+        .recent-box[hidden] { display: none; }
+        .recent-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .recent-title {
+            font-size: .92em;
+            font-weight: 800;
+            color: #1f4fd6;
+            letter-spacing: .3px;
+        }
+        .recent-info {
+            font-size: .74em;
+            color: #7a8aa5;
+        }
+        .recent-list {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+        }
+        .recent-list::-webkit-scrollbar { height: 6px; }
+        .recent-list::-webkit-scrollbar-thumb { background: #c9d8f5; border-radius: 6px; }
+        .recent-item {
+            flex: 0 0 auto;
+            width: 248px;
+            max-width: 78vw;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            text-align: left;
+            font-family: inherit;
+            color: inherit;
+            cursor: pointer;
+            padding: 10px 10px 9px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid #e3ebfa;
+            box-shadow: 0 1px 2px rgba(37, 117, 252, .06);
+            transition: transform .15s, box-shadow .15s, border-color .15s;
+            scroll-snap-align: start;
+        }
+        .recent-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 117, 252, .14);
+            border-color: #bcd2ff;
+        }
+        .recent-item.is-old {
+            background: #fffaf4;
+            border-color: #f6dcb5;
+        }
+        .recent-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            min-width: 0;
+        }
+        .recent-code {
+            flex: 0 0 auto;
+            font-family: "Courier New", monospace;
+            font-size: .72em;
+            font-weight: 700;
+            color: #2575fc;
+            background: #eaf2ff;
+            border: 1px solid #d5e5ff;
+            border-radius: 5px;
+            padding: 1px 6px;
+        }
+        .recent-item.is-old .recent-code { color: #c26a00; background: #fff1dd; border-color: #f6d8ad; }
+        .recent-cover {
+            flex: 0 0 auto;
+            width: 46px;
+            height: 34px;
+            object-fit: cover;
+            border-radius: 5px;
+            background: #eef2f8;
+        }
+        .recent-name {
+            flex: 1;
+            min-width: 0;
+            font-size: .84em;
+            font-weight: 600;
+            line-height: 1.35;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .recent-flag {
+            font-size: .68em;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            color: #b26a00;
+            background: #fff1dd;
+            border: 1px solid #f6d8ad;
+        }
+        .recent-flag.new {
+            color: #0c8a5f;
+            background: #e8faf2;
+            border-color: #c4ecd9;
+        }
+        .recent-flag.ver {
+            color: #1f5fd0;
+            background: #eaf2ff;
+            border-color: #cfe0ff;
+        }
+        .recent-at {
+            font-size: .7em;
+            color: #8b98a9;
+        }
+        .recent-sub {
+            font-size: .7em;
+            color: #6b7c96;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        /* 列表 / 网格条目上的更新时间标记 */
+        .date-badge {
+            flex: 0 0 auto;
+            font-size: .68em;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #eef4ff;
+            color: #3b6fd8;
+            border: 1px solid #d7e4ff;
+            white-space: nowrap;
+        }
+        .date-badge:empty { display: none; }
+        .upd-badge {
+            flex: 0 0 auto;
+            font-size: .68em;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #fff1dd;
+            color: #b26a00;
+            border: 1px solid #f6d8ad;
+            white-space: nowrap;
+        }
+        .game-item > .game-body > .game-top { gap: 6px; flex-wrap: wrap; }
 
         .game-list { margin-top: 4px; }
 
@@ -1352,7 +1513,7 @@
         }
         .game-thumb:hover { box-shadow: 0 4px 14px rgba(37, 117, 252, .22); transform: translateY(-1px); }
         .game-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .game-top { margin-bottom: 3px; }
+        .game-top { margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .game-top .code-badge { margin-top: 0; }
 
         /* ---- 封面详情弹窗 ---- */
@@ -1404,11 +1565,24 @@
         }
         .cover-meta { padding: 14px 16px 16px; }
         .cover-title {
-            font-size: 1em;
-            font-weight: 700;
-            line-height: 1.55;
-            color: var(--text-main);
+            position: relative;
+            padding-left: 11px;
+            font-size: 1.13em;
+            font-weight: 800;
+            line-height: 1.5;
+            letter-spacing: .2px;
+            color: #1b2334;
             word-break: break-word;
+        }
+        .cover-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: .3em;
+            bottom: .3em;
+            width: 4px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #7c5cff, #2575fc);
         }
         .cover-note {
             margin-top: 6px;
@@ -1570,27 +1744,163 @@
         }
         .grid-view .game-tags { margin-top: 5px; }
 
-        /* 详情弹窗里的新字段 */
-        .cover-alt { margin-top: 4px; font-size: .8em; color: #8b98a9; line-height: 1.5; word-break: break-word; }
-        .cover-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .cover-chips .c-chip {
-            font-size: .74em;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: #eef4ff;
-            color: #2575fc;
-            font-weight: 600;
+        /* 详情弹窗统一字段行：风格 / 版本 / 编号 / 社团 / 标签 */
+        .cover-alt {
+            margin-top: 5px;
+            padding-left: 11px;
+            font-size: .85em;
+            font-weight: 700;
+            color: #62728a;
+            line-height: 1.55;
+            letter-spacing: .1px;
+            word-break: break-word;
         }
-        .cover-chips .c-chip.type { background: #f3edff; color: #6a11cb; }
-        .cover-info { margin-top: 8px; font-size: .78em; color: #7b8798; line-height: 1.6; }
-        .cover-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-        .cover-tags .t-chip {
-            font-size: .74em;
-            color: #5b6b82;
-            background: #f1f5fb;
+        .cover-alt[hidden] { display: none; }
+        .d-rows {
+            margin-top: 12px;
+            padding-left: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .d-row { display: flex; align-items: flex-start; gap: 8px; }
+        .d-row[hidden] { display: none; }
+        .d-label {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 42px;
+            height: 22px;
+            padding: 0 8px;
+            box-sizing: border-box;
             border-radius: 6px;
-            padding: 2px 7px;
+            font-size: .72em;
+            font-weight: 800;
+            letter-spacing: 1px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .d-label.lb-style { background: #efe9ff; color: #6a3df0; }
+        .d-label.lb-ver   { background: #e6f1ff; color: #1f6fe5; }
+        .d-label.lb-code  { background: #dff5f2; color: #0b8a86; }
+        .d-label.lb-club  { background: #fdeaf2; color: #c9306c; }
+        .d-label.lb-tags  { background: linear-gradient(135deg, #ff8a3d, #ff5e62); color: #fff; box-shadow: 0 2px 6px rgba(255, 94, 98, .25); }
+        .d-val {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+        .d-val .g-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: .78em;
+            font-weight: 800;
+            line-height: 1.6;
+            letter-spacing: .4px;
+            padding: 2px 11px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #7c5cff, #a855f7);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(124, 92, 255, .3);
+        }
+        .d-val .p-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: .72em;
+            font-weight: 600;
+            line-height: 1.6;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: #f3f5f9;
+            color: #64748b;
+            border: 1px solid #e3e8f0;
+        }
+        .d-val .v-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: .78em;
+            font-weight: 800;
+            line-height: 1.6;
+            letter-spacing: .2px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #eaf3ff;
+            color: #1f6fe5;
+            border: 1px solid #d3e4ff;
+        }
+        .d-val .t-chip2 {
+            display: inline-flex;
+            align-items: center;
+            font-size: .74em;
+            font-weight: 700;
+            line-height: 1.6;
+            padding: 2px 9px;
+            border-radius: 6px;
+            background: #e8faf2;
+            color: #0c9468;
+            border: 1px solid #c9eedd;
+        }
+        .d-val .x-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: .74em;
+            font-weight: 600;
+            line-height: 1.6;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f4f6fb;
+            color: #5b6b82;
+            border: 1px solid #e6ebf3;
+        }
+        .d-val .x-chip.date { background: #fff7e8; color: #b26a00; border-color: #f6e3bf; font-weight: 700; }
+        .d-val .rj-chip {
+            display: inline-flex;
+            align-items: center;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: .78em;
+            font-weight: 700;
+            line-height: 1.6;
+            letter-spacing: .4px;
+            padding: 2px 10px;
+            border-radius: 6px;
+            background: #e3f6f4;
+            color: #0b8a86;
+            border: 1px solid #c4ebe8;
+        }
+        .d-val .club-chip {
+            display: inline-flex;
+            align-items: center;
+            font-size: .78em;
+            font-weight: 700;
+            line-height: 1.6;
+            padding: 2px 10px;
+            border-radius: 6px;
+            background: #fdeaf2;
+            color: #c2306c;
+            border: 1px solid #f8d3e3;
+        }
+        .d-val .tag-chip2 {
+            display: inline-flex;
+            align-items: center;
+            font-size: .74em;
+            font-weight: 600;
             line-height: 1.5;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f1f5fb;
+            color: #5b6b82;
+            border: 1px solid #e6ecf5;
+        }
+        .d-val .d-note {
+            flex-basis: 100%;
+            font-size: .72em;
+            color: #8b98a9;
+            line-height: 1.6;
+            word-break: break-word;
         }
         .detail-desc {
             margin-top: 12px;
@@ -1911,6 +2221,15 @@
         <h2>📚 游戏目录 <span class="catalog-badge" id="catalogBadge">加载中…</span></h2>
         <p class="catalog-desc">全站资源清单，可按 <b>游戏名 / 序号 / 版本</b> 搜索。<b>点击序号即可复制</b>，方便在云盘里搜索。数据更新于 <b id="catalogDate">2026-11-11</b>，<a href="bwhy-catalog.xlsx" download="不玩黄油游戏目录.xlsx">下载原始 Excel 表格</a>。</p>
 
+        <!-- 最近更新：按详情发布时间倒序，老序号被更新过会单独标出来 -->
+        <div class="recent-box" id="recentBox" hidden>
+            <div class="recent-head">
+                <span class="recent-title">🆕 最近更新</span>
+                <span class="recent-info" id="recentInfo"></span>
+            </div>
+            <div class="recent-list" id="recentList"></div>
+        </div>
+
         <div class="search-box">
             <span class="search-icon">🔍</span>
             <input id="gameSearch" type="search" placeholder="搜索游戏名、序号（如 5C184）、版本…" autocomplete="off" enterkeyhint="search" aria-label="搜索游戏">
@@ -1933,10 +2252,9 @@
 
         <div class="kind-row feat-row" id="featRow">
             <span>内容：</span>
-            <button class="chip-mini" data-kind="img" type="button" id="kindImgChip">🖼 有封面</button>
-            <button class="chip-mini" data-kind="detail" type="button" id="kindDetailChip">📖 有简介</button>
             <button class="chip-mini" data-kind="fav" type="button" id="kindFavChip">⭐ 我的收藏</button>
             <button class="chip-mini" data-kind="recent" type="button" id="kindRecentChip">🕘 最近看过</button>
+            <button class="chip-mini" data-kind="recentupd" type="button" id="kindRecentUpdChip" hidden>🆕 最近更新</button>
         </div>
 
         <div class="tag-row" id="tagRow" hidden>
@@ -1948,7 +2266,8 @@
             <span id="resultInfo">目录加载中…</span>
             <span class="result-actions">
                 <button class="link-btn" id="viewBtn" type="button" title="切换列表 / 网格视图">▦ 网格</button>
-                <button class="link-btn" id="sortBtn" type="button" aria-pressed="false" title="切换序号正序 / 倒序">⇅ 倒序</button>
+                <button class="link-btn" id="sortBtn" type="button" aria-pressed="false" title="按序号 正序 / 倒序">⇅ 倒序</button>
+                <button class="link-btn" id="timeBtn" type="button" aria-pressed="false" title="按最近更新时间排序">🕒 最新更新</button>
                 <button class="link-btn" id="resetBtn" type="button">重置筛选</button>
             </span>
         </div>
@@ -2303,17 +2622,21 @@
             </div>
             <div class="cover-title" id="coverTitle"></div>
             <div class="cover-alt" id="coverAlt" hidden></div>
-            <div class="cover-chips" id="coverChips" hidden></div>
-            <div class="cover-info" id="coverInfo" hidden></div>
-            <div class="cover-tags" id="coverTags" hidden></div>
+            <div class="d-rows">
+                <div class="d-row" id="rowStyle" hidden><span class="d-label lb-style">风格</span><div class="d-val" id="coverStyle"></div></div>
+                <div class="d-row" id="rowVer" hidden><span class="d-label lb-ver">版本</span><div class="d-val" id="coverVer"></div></div>
+                <div class="d-row" id="rowCode" hidden><span class="d-label lb-code">编号</span><div class="d-val" id="coverCodeVal"></div></div>
+                <div class="d-row" id="rowClub" hidden><span class="d-label lb-club">社团</span><div class="d-val" id="coverClub"></div></div>
+                <div class="d-row" id="rowTags" hidden><span class="d-label lb-tags">标签</span><div class="d-val" id="coverTags"></div></div>
+            </div>
             <div class="detail-desc" id="coverDesc" hidden></div>
         </div>
     </div>
 </div>
 
-<script src="games.js"></script>
+<script src="games.js?v=20261228"></script>
 <script src="images.js"></script>
-<script src="details.js"></script>
+<script src="details.js?v=20261228"></script>
 <script>
     function toggle(btn, id){
         const el = document.getElementById(id);
@@ -2421,7 +2744,9 @@
                 circle: raw.c || raw.circle || '', dev: raw.dv || raw.dev || '',
                 pub: raw.pb || raw.pub || '',
                 tags: Array.isArray(raw.g) ? raw.g : (Array.isArray(raw.tags) ? raw.tags : []),
-                hasDesc: !!(raw.h || raw.desc), desc: raw.desc || ''
+                hasDesc: !!(raw.h || raw.desc), desc: raw.desc || '',
+                at: String(raw.at || ''),
+                hasTime: !!(raw.at)
             };
         }
         const items = data.items.map(function (row) {
@@ -2451,7 +2776,7 @@
             map[it.letter] = (map[it.letter] || 0) + 1;
         });
 
-        const state = { q: '', cat: 'all', kind: 'all', letter: 'all', desc: false, page: 1, tags: [] };
+        const state = { q: '', cat: 'all', kind: 'all', letter: 'all', desc: false, sort: 'code', page: 1, tags: [] };
         let filtered = items.slice();
         let tokens = [];
 
@@ -2479,35 +2804,45 @@
         document.getElementById('catalogBadge').textContent = items.length + ' 款';
         if (data.updated) document.getElementById('catalogDate').textContent = data.updated;
 
-        /* 内容筛选按钮上的数量 */
-        var coverCount = items.filter(function (it) { return !!it.img; }).length;
-        var detailCount = items.filter(function (it) { return !!it.detail; }).length;
-        var kindImgChip = document.getElementById('kindImgChip');
-        var kindDetailChip = document.getElementById('kindDetailChip');
+        /* 内容筛选按钮上的数量（有封面/有简介已全站覆盖，按钮已去掉，只留收藏/最近看过） */
         var kindFavChip = document.getElementById('kindFavChip');
         var kindRecentChip = document.getElementById('kindRecentChip');
-        if (kindImgChip) { kindImgChip.textContent = '🖼 有封面 ' + coverCount; if (!coverCount) kindImgChip.hidden = true; }
-        if (kindDetailChip) { kindDetailChip.textContent = '📖 有简介 ' + detailCount; if (!detailCount) kindDetailChip.hidden = true; }
         function syncFavCounts() {
             if (kindFavChip) kindFavChip.textContent = '⭐ 我的收藏 ' + favs.length;
             if (kindRecentChip) kindRecentChip.textContent = '🕘 最近看过 ' + recents.length;
         }
         syncFavCounts();
 
-        /* 标签云：出现次数最多的前 18 个 */
+        /* 标签云：去码类标签合并展示（官方步兵 / 去码 / 不玩黄油去码 → 一个「去码类」筛选项），其余按出现次数取前 18 个 */
+        var INF_TAGS = ['官方步兵', '去码', '不玩黄油去码'];
+        var INF_KEY = '__inf';
         var tagCounts = {};
         items.forEach(function (it) {
             it.tags.forEach(function (t) { tagCounts[t] = (tagCounts[t] || 0) + 1; });
         });
-        var topTags = Object.keys(tagCounts).sort(function (a, b) {
+        var topTags = [];
+        var infCnt = 0;
+        INF_TAGS.forEach(function (t) { infCnt += tagCounts[t] || 0; });
+        Object.keys(tagCounts).sort(function (a, b) {
             return tagCounts[b] - tagCounts[a] || (a < b ? -1 : a > b ? 1 : 0);
-        }).slice(0, 18);
+        }).slice(0, 18).forEach(function (t) { topTags.push(t); });
+        if (infCnt) { topTags.unshift(INF_KEY); tagCounts[INF_KEY] = infCnt; }
+        function tagName(t) { return t === INF_KEY ? '去码类' : t; }
+        function tagHit(it) {
+            for (var i = 0; i < state.tags.length; i++) {
+                var t = state.tags[i];
+                if (t === INF_KEY) {
+                    if (!it.tags.some(function (x) { return INF_TAGS.indexOf(x) !== -1; })) return false;
+                } else if (it.tags.indexOf(t) === -1) return false;
+            }
+            return true;
+        }
         function renderTagChips() {
             if (!topTags.length) { tagRow.hidden = true; return; }
             var html = '';
             topTags.forEach(function (t) {
                 html += '<button class="tag-chip' + (state.tags.indexOf(t) >= 0 ? ' active' : '') +
-                    '" type="button" data-tag="' + esc(t) + '">#' + esc(t) +
+                    '" type="button" data-tag="' + esc(t) + '">#' + esc(tagName(t)) +
                     '<span class="cnt">' + tagCounts[t] + '</span></button>';
             });
             tagChips.innerHTML = html;
@@ -2524,6 +2859,131 @@
                 ' <span class="num">' + (counts[cat.key] || 0) + '</span>';
             catChips.appendChild(b);
         });
+
+        /* ===== 最近更新：每个游戏的「更新时间」= 详情帖发布 at 与 v 里写的「更新时间：YYYY年M月D日」取较晚者 =====
+           · 最近 N 天（RECENT_DAYS）内更新过的游戏都进「最近更新」区块，区块内按更新时间倒序
+           · 老序号（纯数字，如 1D150 之类被重新更新过的老条目）→ 标「🔄 老序号更新」；新序号 → 标「🆕 新收录」/「📦 版本更新」
+           · 序号排序不受影响：默认仍是 正序 ⇄ 倒序；「🕒 最新更新」按钮把整个目录按更新时间排 */
+        var RECENT_DAYS = 14;          /* 「最近」= 基准日往前多少天 */
+        var RECENT_LIMIT = 24;         /* 区块里横向最多显示几张卡片 */
+        var RECENT_FRESH = 30;         /* 新序号在多少天内算「🆕 新收录」（超过就只标日期） */
+        var DAY = 86400000;
+        function dayNo(s) {
+            var m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(String(s || '').trim());
+            if (!m) return NaN;
+            return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+        }
+        function updOf(d) {
+            /* 返回 { at: 'YYYY-MM-DD HH:MM', day: 天数 }，无任何时间信息返回 null */
+            if (!d) return null;
+            var at = String(d.at || '').trim();
+            var day = at ? dayNo(at) : NaN;
+            var m = /更新时间[：:\s\-]*(\d{4})年(\d{1,2})月(\d{1,2})日/.exec(String(d.ver || '') + ' ' + String(d.date || ''));
+            if (m) {
+                var ud = Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+                if (isNaN(day) || ud > day) {
+                    day = ud;
+                    if (!at || ud > dayNo(at) || isNaN(dayNo(at))) at = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' 更新';
+                }
+            }
+            if (isNaN(day)) return null;
+            return { at: at || '', day: day };
+        }
+        var RECENT_BASE = dayNo(data.updated) || Math.floor(new Date().getTime() / DAY);
+        var MAXD = 0;
+        (function () {
+            items.forEach(function (it) {
+                var u = updOf(it.detail);
+                if (!u) return;
+                it.upd = u;
+                if (u.day > MAXD) MAXD = u.day;
+            });
+        })();
+        var recentList = [];
+        (function () {
+            RECENT_BASE = Math.max(RECENT_BASE, MAXD);
+            items.forEach(function (it) {
+                if (!it.upd) return;
+                it.daysAgo = RECENT_BASE - it.upd.day;
+                if (it.daysAgo >= 0 && it.daysAgo < RECENT_DAYS) recentList.push(it);
+            });
+            recentList.sort(function (a, b) {
+                return b.upd.day - a.upd.day || String(b.upd.at).localeCompare(String(a.upd.at)) || String(b.c).localeCompare(String(a.c));
+            });
+        })();
+        function fmtDay(day, base) {
+            var d = new Date(day * DAY);
+            return ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+        }
+        function relDay(it) {
+            if (!it || !it.upd) return '';
+            var n = it.daysAgo;
+            return n <= 0 ? '今天' : (n === 1 ? '昨天' : n + ' 天前');
+        }
+        function dateBadge(it) {
+            if (!it.upd) return '';
+            return '<span class="date-badge" title="最近更新：' + esc(it.upd.at || fmtDay(it.upd.day, RECENT_BASE)) + '">更新 ' + esc(fmtDay(it.upd.day, RECENT_BASE)) + '</span>';
+        }
+        function updBadge(it) {
+            return (it.old && it.daysAgo >= 0 && it.daysAgo < RECENT_DAYS) ? '<span class="upd-badge">🔄 老序号更新</span>' : '';
+        }
+        function renderRecent() {
+            var box = document.getElementById('recentBox');
+            var list = document.getElementById('recentList');
+            var chip = document.getElementById('kindRecentUpdChip');
+            if (!box || !list) return;
+            if (!recentList.length) { box.hidden = true; return; }
+            list.innerHTML = '';
+            /* 卡片顺序：1) 老序号更新（🔄）  2) 近 RECENT_FRESH 天的新收录（🆕）  3) 其余近期有新版本的（📦） */
+            var cards = recentList.slice().sort(function (a, b) {
+                var ga = a.old ? 0 : (a.daysAgo < RECENT_FRESH ? 1 : 2);
+                var gb = b.old ? 0 : (b.daysAgo < RECENT_FRESH ? 1 : 2);
+                if (ga !== gb) return ga - gb;
+                return b.upd.day - a.upd.day || String(b.upd.at).localeCompare(String(a.upd.at)) || String(b.c).localeCompare(String(a.c));
+            });
+            var oldCnt = 0;
+            var LIMIT = RECENT_LIMIT;
+            cards.slice(0, LIMIT).forEach(function (it) {
+                if (it.old) oldCnt++;
+                var title = (it.detail && it.detail.title) || String(it.n).split('\n')[0];
+                var sub = String((it.detail && it.detail.ver) || '').replace(/#/g, ' ').replace(/\s+/g, ' ').trim();
+                var flag = it.old ? '🔄 老序号更新' : (it.daysAgo < RECENT_FRESH ? '🆕 新收录' : '📦 版本更新');
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'recent-item' + (it.old ? ' is-old' : '');
+                btn.setAttribute('data-code', it.c);
+                btn.title = it.upd.at || '';
+                btn.innerHTML =
+                    '<span class="recent-top">' +
+                        '<span class="recent-code">' + esc(it.c) + '</span>' +
+                        (it.img ? '<img class="recent-cover" loading="lazy" decoding="async" src="' + esc(it.img) + '" alt="">' : '') +
+                        '<span class="recent-name">' + esc(title) + '</span>' +
+                    '</span>' +
+                    '<span class="recent-flag' + (it.old ? '' : (it.daysAgo < RECENT_FRESH ? ' new' : ' ver')) + '">' + flag + '</span>' +
+                    '<span class="recent-at">' + esc(fmtDay(it.upd.day)) + ' · ' + esc(relDay(it)) + '</span>' +
+                    (sub ? '<span class="recent-sub">' + esc(sub.slice(0, 40)) + '</span>' : '');
+                list.appendChild(btn);
+            });
+            var info = document.getElementById('recentInfo');
+            if (info) info.textContent = '近 ' + RECENT_DAYS + ' 天更新 ' + recentList.length + ' 款' +
+                (oldCnt ? ' · 含老序号更新 ' + oldCnt + ' 款' : '') + (recentList.length > LIMIT ? ' · 显示前 ' + LIMIT + ' 款' : '');
+            box.hidden = false;
+            if (chip) {
+                chip.hidden = false;
+                chip.textContent = '🆕 最近更新 ' + recentList.length;
+            }
+        }
+        (function () {
+            var list = document.getElementById('recentList');
+            if (!list) return;
+            list.addEventListener('click', function (e) {
+                var b = e.target.closest('.recent-item');
+                if (!b) return;
+                var it = byCode[b.getAttribute('data-code')];
+                if (it) openDetail(it);
+            });
+        })();
+        renderRecent();
 
         /* ---- 工具函数 ---- */
         function esc(s) {
@@ -2624,23 +3084,26 @@
 
         function itemHTML(it) {
             var note = it.o ? '<div class="game-note">' + hl(it.o, tokens) + '</div>' : '';
+            var bits = dateBadge(it) + updBadge(it);
+            var hid = it.old ? ' data-old="1"' : '';
             if (it.img) {
-                return '<div class="game-item has-cover" data-code="' + esc(it.c) + '">' +
+                return '<div class="game-item has-cover" data-code="' + esc(it.c) + '"' + hid + '>' +
                     '<button class="game-thumb" type="button" data-code="' + esc(it.c) + '" title="查看详情" aria-label="查看详情">' +
                         '<img loading="lazy" decoding="async" src="' + esc(it.img) + '" alt="" ' +
                         'onerror="this.closest(\'.game-thumb\').remove()">' +
                     '</button>' +
                     '<div class="game-body">' +
                         '<div class="game-top">' +
-                            '<button class="code-badge" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
+                            '<button class="code-badge" type="button" title="点击复制序号">' + esc(it.c) + '</button>' + bits +
                         '</div>' +
                         '<div class="game-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 3) + note +
                     '</div>' + favBtnHTML(it) +
                 '</div>';
             }
-            return '<div class="game-item" data-code="' + esc(it.c) + '">' +
+            return '<div class="game-item" data-code="' + esc(it.c) + '"' + hid + '>' +
                 '<button class="code-badge" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
                 '<div class="game-body">' +
+                    '<div class="game-top">' + bits + '</div>' +
                     '<div class="game-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 3) + note +
                 '</div>' + favBtnHTML(it) +
             '</div>';
@@ -2650,13 +3113,15 @@
             var cover = it.img
                 ? '<img loading="lazy" decoding="async" src="' + esc(it.img) + '" alt="" onerror="this.style.display=\'none\'">'
                 : '<span class="g-ph">' + esc(it.c) + '</span>';
-            return '<div class="game-item g-card" data-code="' + esc(it.c) + '">' +
+            var bits = dateBadge(it) + updBadge(it);
+            var hid = it.old ? ' data-old="1"' : '';
+            return '<div class="game-item g-card" data-code="' + esc(it.c) + '"' + hid + '>' +
                 '<div class="g-cover">' + cover +
                     '<button class="code-badge g-code" type="button" title="点击复制序号">' + esc(it.c) + '</button>' +
                     favBtnHTML(it, 'g-fav') +
                 '</div>' +
                 '<div class="g-body">' +
-                    '<div class="g-name">' + hl(it.n, tokens) + '</div>' + tagsHTML(it, 2) +
+                    '<div class="g-name">' + hl(it.n, tokens) + '</div>' + (bits ? '<div class="game-top">' + bits + '</div>' : '') + tagsHTML(it, 2) +
                 '</div>' +
             '</div>';
         }
@@ -2730,14 +3195,11 @@
                 if (state.cat !== 'all' && it.cat !== state.cat) return false;
                 if (state.kind === 'old' && !it.old) return false;
                 if (state.kind === 'new' && it.old) return false;
-                if (state.kind === 'img' && !it.img) return false;
-                if (state.kind === 'detail' && !it.detail) return false;
                 if (state.kind === 'fav' && favs.indexOf(it.c) === -1) return false;
                 if (state.kind === 'recent' && recents.indexOf(it.c) === -1) return false;
+                if (state.kind === 'recentupd' && recentList.indexOf(it) === -1) return false;
                 if (state.letter !== 'all' && it.letter !== state.letter) return false;
-                for (var t = 0; t < state.tags.length; t++) {
-                    if (it.tags.indexOf(state.tags[t]) === -1) return false;
-                }
+                if (!tagHit(it)) return false;
                 for (var i = 0; i < tokens.length; i++) {
                     if (it.key.indexOf(tokens[i]) === -1) return false;
                 }
@@ -2747,6 +3209,17 @@
                 filtered.sort(function (a, b) { return recents.indexOf(a.c) - recents.indexOf(b.c); });
             } else if (state.kind === 'fav') {
                 filtered.sort(function (a, b) { return favs.indexOf(a.c) - favs.indexOf(b.c); });
+            } else if (state.kind === 'recentupd' && state.sort !== 'time') {
+                filtered = recentList.slice();
+            } else if (state.sort === 'time') {
+                filtered.sort(function (a, b) {
+                    var x = a.upd ? a.upd.day * 1e6 + (a.upd.at ? 1 : 0) : -1;
+                    var y = b.upd ? b.upd.day * 1e6 + (b.upd.at ? 1 : 0) : -1;
+                    if (x !== y) return y - x;
+                    var sa = (a.upd && a.upd.at) || '', sb = (b.upd && b.upd.at) || '';
+                    if (sa !== sb) return sa < sb ? 1 : -1;
+                    return String(b.c).localeCompare(String(a.c));
+                });
             } else if (state.desc) {
                 filtered.reverse();
             }
@@ -2854,6 +3327,7 @@
             state.kind = 'all';
             state.letter = 'all';
             state.desc = false;
+            state.sort = 'code';
             state.page = 1;
             state.tags = [];
             clearEl.classList.remove('show');
@@ -2869,14 +3343,28 @@
         });
 
         var sortBtn = document.getElementById('sortBtn');
+        var timeBtn = document.getElementById('timeBtn');
         function syncSortBtn() {
-            sortBtn.classList.toggle('on', state.desc);
-            sortBtn.setAttribute('aria-pressed', state.desc ? 'true' : 'false');
+            var byTime = state.sort === 'time';
+            sortBtn.classList.toggle('on', state.desc && !byTime);
+            sortBtn.setAttribute('aria-pressed', (state.desc && !byTime) ? 'true' : 'false');
             sortBtn.textContent = state.desc ? '⇅ 正序' : '⇅ 倒序';
+            if (timeBtn) {
+                timeBtn.classList.toggle('on', byTime);
+                timeBtn.setAttribute('aria-pressed', byTime ? 'true' : 'false');
+            }
         }
 
         sortBtn.addEventListener('click', function () {
+            state.sort = 'code';
             state.desc = !state.desc;
+            syncSortBtn();
+            apply();
+        });
+
+        if (timeBtn) timeBtn.addEventListener('click', function () {
+            state.sort = state.sort === 'time' ? 'code' : 'time';
+            state.desc = false;
             syncSortBtn();
             apply();
         });
@@ -2912,8 +3400,15 @@
         var coverImg = document.getElementById('coverBig');
         var coverTitleEl = document.getElementById('coverTitle');
         var coverAltEl   = document.getElementById('coverAlt');
-        var coverChipsEl = document.getElementById('coverChips');
-        var coverInfoEl  = document.getElementById('coverInfo');
+        var rowStyleEl   = document.getElementById('rowStyle');
+        var coverStyleEl = document.getElementById('coverStyle');
+        var rowVerEl     = document.getElementById('rowVer');
+        var coverVerEl   = document.getElementById('coverVer');
+        var rowCodeEl    = document.getElementById('rowCode');
+        var coverCodeValEl = document.getElementById('coverCodeVal');
+        var rowClubEl    = document.getElementById('rowClub');
+        var coverClubEl  = document.getElementById('coverClub');
+        var rowTagsEl    = document.getElementById('rowTags');
         var coverTagsEl  = document.getElementById('coverTags');
         var coverDescEl  = document.getElementById('coverDesc');
         var coverCodeEl  = document.getElementById('coverCode');
@@ -2973,6 +3468,100 @@
             coverDescEl.hidden = !desc;
         }
 
+        /* ===== 详情字段解析（统一所有游戏的展示行：风格 / 版本 / 编号 / 社团 / 标签） ===== */
+        function dChip(cls, text) {
+            return '<span class="' + cls + '">' + esc(text) + '</span>';
+        }
+
+        /* 游戏风格：如 "RPG/mtool模拟器" -> 风格 [RPG 游戏] + 平台 [mtool 模拟器] */
+        function splitStyle(y) {
+            var out = { g: [], p: [] };
+            String(y || '').split('/').forEach(function (t) {
+                t = t.trim();
+                if (!t) return;
+                if (/模拟器|设备|引擎/.test(t)) {
+                    out.p.push(t.replace(/模拟器$/, ' 模拟器'));
+                } else if (t.toLowerCase() === 'galgame') {
+                    out.g.push('Galgame');
+                } else if (/^[0-9A-Za-z]{2,4}$/.test(t)) {
+                    out.g.push(t.toUpperCase() + ' 游戏');
+                } else {
+                    out.g.push(t);
+                }
+            });
+            return out;
+        }
+
+        /* 版本行：从 v + 目录备注(o) 原文里拆出 版本号 / 汉化 / 去码 / 平台 / 更新时间，剩下没认出来的长文本放备注
+           标签规则（和目录备注 o 里的写法一致）：
+             汉化：官方中文；不玩黄油自己汉化才标「不玩黄油汉化」，其它含'不玩'前缀的汉化组旧标注统一归到「汉化」，AI/机翻、精翻、普通汉化
+             去码：官方步兵/官中步兵 →「官方步兵」；搬运他人已去码 →「去码」；不玩黄油自己去马赛克 →「不玩黄油去码」 */
+        function parseVerInfo(v, note) {
+            var raw = String(v || '').replace(/#/g, ' ').replace(/\s+/g, ' ').trim();
+            var full = (raw + ' ' + String(note || '')).replace(/#/g, ' ').replace(/\s+/g, ' ').trim();
+            var res = { ver: [], trans: [], marks: [], date: '', note: '' };
+            if (!raw && !full) return res;
+            if (typeof note === 'string') raw = full;   /* 旧调用方式 parseVerInfo(text) 兼容 */
+            var s = raw;
+            var OWN = /不玩黄油|不玩皇油|bwhy/i;
+            var dm = s.match(/更新时间[：:\s\-]*([0-9]{4}年[0-9]{1,2}月[0-9]{1,2}日|[0-9]{4}[-/.][0-9]{1,2}[-/.][0-9]{1,2})/);
+            if (dm) {
+                res.date = dm[1].indexOf('年') >= 0 ? dm[1] : dm[1].replace(/[-/.]/g, '年').replace(/年(\d+)$/, '月$1日');
+                s = s.replace(dm[0], ' ');
+            }
+            var vre = /(?:[vV]er(?:sion)?\.?\s*|[bB]uild\.?\s*|[vV])?\d+(?:\.\d+)+[a-zA-Z]?|\b(?:[vV]er(?:sion)?\.?\s*|[bB]uild\.?\s*|[vV])\d+[a-zA-Z]?\b/g;
+            s = s.replace(vre, function (tok) {
+                var t = tok.replace(/\s+/g, '');
+                var out;
+                if (/^build/i.test(t)) out = 'Build.' + t.replace(/^build\.?/i, '');
+                else out = 'v' + t.replace(/^ver(?:sion)?\.?/i, '').replace(/^v/i, '');
+                if (res.ver.indexOf(out) === -1 && res.ver.length < 2) res.ver.push(out);
+                return ' ';
+            });
+            /* 不玩黄油：只负责去码（自己去马赛克）；「不玩黄油汉化/精翻汉化」是旧标注，不再当作汉化 */
+            if (OWN.test(full)) {
+                if (/去码|无码|马赛克|解码/.test(full)) res.trans.push('不玩黄油去码');
+            } else if (/不玩.{0,2}汉化|不玩.{0,2}精翻/.test(full)) {
+                res.trans.push('汉化');
+            }
+            if (/叶酱/.test(full)) res.trans.push('叶酱汉化');
+            if (/夜酱/.test(full)) res.trans.push('夜酱汉化');
+            if (/月兰酱/.test(full)) res.trans.push('月兰酱汉化');
+            if (/妖狐工坊/.test(full)) res.trans.push('妖狐工坊汉化');
+            if (/甜族星人/.test(full)) res.trans.push('甜族星人汉化');
+            if (/萌你妹/.test(full)) res.trans.push('萌你妹汉化');
+            if (/巴比伦/.test(full)) res.trans.push('巴比伦汉化');
+            if (/黑猫/.test(full)) res.trans.push('黑猫汉化');
+            if (/ai汉化|机翻/i.test(full)) res.trans.push('AI汉化');
+            if (/精翻/.test(full) && !res.trans.some(function (t) { return /汉化$/.test(t); })) res.trans.push('精翻汉化');
+            if (/官中|官方中文/.test(full)) res.trans.push('官方中文');
+            if (/生肉/.test(full)) res.trans.push('生肉');
+            if (!res.trans.some(function (t) { return /汉化|中文|生肉/.test(t); }) && /汉化/.test(full)) res.trans.push('汉化');
+            /* 去码：官方步兵 / 搬运已去码 / 不玩黄油去码（已在上面的 trans 里） */
+            /* 去码：官方步兵 / 搬运已去码；不玩黄油自己去马赛克的只标「不玩黄油去码」（trans），不再重复叠一个「去码」 */
+            var officialInf = /步兵/.test(full);
+            var ownInf = OWN.test(full) && /去码|解码/.test(full) && !officialInf;
+            if (officialInf) res.marks.push('官方步兵');
+            if (!officialInf && !ownInf && /去码|无码|解码/.test(full)) {
+                res.marks.push('去码');
+            }
+            if (/日文/.test(full)) res.marks.push('日文');
+            if (/英文/.test(full)) res.marks.push('英文');
+            if (/steam/i.test(full)) res.marks.push('Steam');
+            if (/安卓/.test(full)) res.marks.push('安卓');
+            if (/PC|电脑/i.test(full)) res.marks.push('PC');
+            var rest = s.replace(/不玩黄油|不玩皇油|叶酱|夜酱|月兰酱|妖狐工坊|甜族星人|萌你妹|巴比伦|黑猫|ai汉化|机翻汉化|机翻|精翻汉化|精翻|官方中文|官中|生肉|汉化版|汉化|日文|英文|去码|步兵|无码|解码|steam|安卓|电脑|pc|更新|详情|版|补丁|存档|全cg|dlc|重新保存即可|顺便说一句/gi, ' ');
+            rest = rest.replace(/[\s+＋,，、;；:：.。!！?？()（）\[\]【】\-—~～"'“”‘’/\\|]+/g, '');
+            if (rest.length >= 4) res.note = raw;
+            res.trans = res.trans.filter(function (t, i) { return res.trans.indexOf(t) === i; });
+            res.marks = res.marks.filter(function (t, i) { return res.marks.indexOf(t) === i; });
+            return res;
+        }
+
+        function normDate(x) {
+            return String(x || '').replace(/\s+/g, '').replace(/^期[:：]?/, '');
+        }
+
         function openDetail(it) {
             var d = it.detail;
             curDetail = it;
@@ -2985,36 +3574,68 @@
                 coverImg.hidden = true;
                 coverImg.removeAttribute('src');
             }
-            /* 标题 / 外文名 */
-            coverTitleEl.textContent = String((d && d.title) || it.n).replace(/\n/g, ' ');
+            /* 标题 / 外文名（无详情的条目：目录名按换行拆成 中文名 + 外文名） */
+            var tRaw = String((d && d.title) || it.n).replace(/\r/g, '');
             var alt = (d && d.alt) || '';
+            if (!d) {
+                var tLines = tRaw.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+                tRaw = tLines[0] || '';
+                alt = tLines.slice(1).join(' / ');
+            }
+            coverTitleEl.textContent = tRaw.replace(/\n/g, ' ');
             coverAltEl.textContent = alt;
             coverAltEl.hidden = !alt;
-            /* 类型 / 版本 */
-            var chips = '';
-            if (d && d.type) chips += '<span class="c-chip type">【' + esc(d.type) + '】</span>';
-            if (d && d.ver) chips += '<span class="c-chip">' + esc(d.ver) + '</span>';
-            if (!d && it.o) chips += '<span class="c-chip type">' + esc(it.o) + '</span>';
-            coverChipsEl.innerHTML = chips;
-            coverChipsEl.hidden = !chips;
-            /* 发售日 / RJ / 社团 / 开发发行 */
-            var info = [];
-            if (d && d.date) info.push('📅 ' + d.date);
-            if (d && d.rj) info.push('🆔 ' + d.rj);
-            if (d && d.circle) info.push('🏷 ' + d.circle);
-            if (d && d.dev) info.push('🛠 ' + d.dev);
-            if (d && d.pub && d.pub !== d.dev) info.push('📦 ' + d.pub);
-            coverInfoEl.textContent = info.join('　');
-            coverInfoEl.hidden = !info.length;
-            /* 标签 */
+            /* 第二行：游戏风格 */
+            var styleHtml = '';
+            if (d) {
+                var st = splitStyle(d.type);
+                st.g.forEach(function (t) { styleHtml += dChip('g-chip', t); });
+                st.p.forEach(function (t) { styleHtml += dChip('p-chip', t); });
+            }
+            coverStyleEl.innerHTML = styleHtml;
+            rowStyleEl.hidden = !styleHtml;
+            /* 第三行：版本 / 汉化 / 更新（发售）时间 */
+            var verHtml = '';
+            var vi = parseVerInfo(d ? d.ver : (it.o || ''), d ? it.o : '');
+            vi.ver.forEach(function (t) { verHtml += dChip('v-chip', t); });
+            vi.trans.forEach(function (t) { verHtml += dChip('t-chip2', t); });
+            vi.marks.forEach(function (t) { verHtml += dChip('x-chip', t); });
+            if (d) {
+                var dd = normDate(d.date);
+                if (dd && dd.indexOf('未知') >= 0) dd = '';
+                if (vi.date) {
+                    verHtml += dChip('x-chip date', '更新 ' + vi.date);
+                    if (dd && dd !== vi.date) verHtml += dChip('x-chip date', '发售 ' + dd);
+                } else if (dd) {
+                    verHtml += dChip('x-chip date', '发售 ' + dd);
+                }
+            }
+            if (vi.note) verHtml += '<span class="d-note">' + esc(vi.note) + '</span>';
+            coverVerEl.innerHTML = verHtml;
+            rowVerEl.hidden = !verHtml;
+            /* 第四行：编号（DLsite RJ 号） */
+            var codeHtml = '';
+            if (d && d.rj) codeHtml += dChip('rj-chip', d.rj);
+            coverCodeValEl.innerHTML = codeHtml;
+            rowCodeEl.hidden = !codeHtml;
+            /* 第五行：社团 / 开发 / 发行 */
+            var clubHtml = '';
+            if (d) {
+                if (d.circle) clubHtml += dChip('club-chip', String(d.circle).replace(/#/g, '').replace(/\s*\/\s*/g, ' / ').trim());
+                if (d.dev && d.dev !== d.circle) clubHtml += dChip('x-chip', '开发 ' + d.dev);
+                if (d.pub && d.pub !== d.dev && d.pub !== d.circle) clubHtml += dChip('x-chip', '发行 ' + d.pub);
+            }
+            coverClubEl.innerHTML = clubHtml;
+            rowClubEl.hidden = !clubHtml;
+            /* 第六行：标签 */
             if (d && d.tags && d.tags.length) {
                 coverTagsEl.innerHTML = d.tags.map(function (t) {
-                    return '<span class="t-chip">#' + esc(t) + '</span>';
+                    return dChip('tag-chip2', '#' + t);
                 }).join('');
-                coverTagsEl.hidden = false;
+                rowTagsEl.hidden = false;
             } else {
                 coverTagsEl.innerHTML = '';
-                coverTagsEl.hidden = true;
+                rowTagsEl.hidden = true;
             }
             /* 简介（按需加载分块；过长时折叠，可展开/收起） */
             if (d && d.hasDesc && !d.desc) {
