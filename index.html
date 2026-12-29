@@ -955,6 +955,10 @@
         .grid-item[data-copy] { cursor: pointer; transition: transform .18s, box-shadow .18s; }
         .grid-item[data-copy]:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(41,128,185,.8); }
         .grid-item[data-copy]:active { transform: scale(.97); }
+        a.grid-item { text-decoration: none; }
+        a.grid-item.qq-join { cursor: pointer; transition: transform .18s, box-shadow .18s; }
+        a.grid-item.qq-join:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px rgba(41,128,185,.8); }
+        a.grid-item.qq-join:active { transform: scale(.97); }
 
         .grid-label {
             font-size: .82em;
@@ -2138,10 +2142,99 @@
             .pay-fab-tab { width: 48px; height: 48px; }
             .to-top { left: 12px; bottom: 14px; width: 40px; height: 40px; }
         }
+        /* ===== 18+ 年龄确认入口 ===== */
+        body.age-locked { overflow: hidden; }
+        .age-gate {
+            position: fixed; inset: 0; z-index: 100000;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        .age-gate[hidden] { display: none; }
+        .age-card {
+            width: 100%; max-width: 420px;
+            box-sizing: border-box;
+            background: #fff; border-radius: 20px;
+            padding: 30px 26px 26px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+            text-align: center;
+        }
+        .age-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 78px; height: 78px; margin-bottom: 14px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e74c3c, #ff9f43);
+            color: #fff; font-size: 26px; font-weight: 900; letter-spacing: -1px;
+            box-shadow: 0 8px 22px rgba(231, 76, 60, .38);
+        }
+        .age-card h2 {
+            margin: 0 0 10px; font-size: 21px; color: #2c3e50;
+        }
+        .age-card p {
+            margin: 0 0 8px; font-size: 14px; line-height: 1.7; color: #666;
+        }
+        .age-card .age-warn {
+            margin: 12px 0 20px; padding: 10px 12px;
+            background: #fff5f5; border: 1px solid #ffd6d6; border-radius: 10px;
+            font-size: 13px; color: #c0392b;
+        }
+        .age-actions { display: flex; flex-direction: column; gap: 10px; }
+        .age-btn {
+            box-sizing: border-box;
+            width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 800; cursor: pointer;
+            transition: transform .15s, box-shadow .15s, opacity .15s;
+        }
+        .age-btn:active { transform: scale(.98); }
+        .age-btn.enter {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: #fff; box-shadow: 0 8px 20px rgba(106, 17, 203, .32);
+        }
+        .age-btn.leave {
+            background: #f1f3f5; color: #666;
+        }
+        .age-foot { margin-top: 14px; font-size: 12px; color: #999; }
     </style>
 </head>
 
-<body>
+<body class="age-locked">
+
+<div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+    <div class="age-card">
+        <div class="age-badge">18+</div>
+        <h2 id="ageTitle">成人内容提示</h2>
+        <p>本站为游戏资源目录与教程站点，包含仅适合<b>成年人</b>浏览的内容。</p>
+        <p>请确认你已年满 <b>18 周岁</b>，并遵守所在地区的法律法规。</p>
+        <div class="age-warn">⚠️ 未满 18 周岁请立即离开本站</div>
+        <div class="age-actions">
+            <button class="age-btn enter" id="ageEnter" type="button">我已满 18 周岁，进入本站</button>
+            <button class="age-btn leave" id="ageLeave" type="button">未满 18 周岁，离开</button>
+        </div>
+        <div class="age-foot">本站仅整理资源信息与教程，请支持正版</div>
+    </div>
+</div>
+<script>
+(function () {
+    var gate = document.getElementById('ageGate');
+    if (!gate) return;
+    var ok = false;
+    try { ok = localStorage.getItem('bwhy_age_ok') === '1'; } catch (e) {}
+    if (ok) {
+        gate.hidden = true;
+        document.body.classList.remove('age-locked');
+    }
+    document.getElementById('ageEnter').addEventListener('click', function () {
+        try { localStorage.setItem('bwhy_age_ok', '1'); } catch (e) {}
+        gate.hidden = true;
+        document.body.classList.remove('age-locked');
+    });
+    document.getElementById('ageLeave').addEventListener('click', function () {
+        try { window.open('', '_self'); window.close(); } catch (e) {}
+        try { history.length > 1 ? history.back() : (location.href = 'about:blank'); } catch (e) {}
+        location.replace('about:blank');
+    });
+})();
+</script>
 <div class="container">
 
     <div class="header">
@@ -2228,17 +2321,22 @@
             <p class="tip">需 VPN · 资源群里有完整游戏截图，聊天群可以提问</p>
         </div>
 
-        <button class="toggle-btn" onclick="toggle(this,'s3')">🐧 QQ 频道 &amp; 群</button>
-        <div class="toggle-content" id="s3">
-            <a class="btn btn-blue" href="https://pd.qq.com/s/bgbxt1o5s?b=9" target="_blank" rel="noopener">🐧 QQ 频道</a>
-            <p class="tip">群密码：<b>我爱祖国</b></p>
+        <button class="toggle-btn" onclick="toggle(this,'s4')">🎵 抖音</button>
+        <div class="toggle-content" id="s4">
             <div class="grid">
-                <div class="grid-item" data-copy="631328597" title="点击复制群号"><div class="grid-label">群①</div>631328597</div>
-                <div class="grid-item" data-copy="932246053" title="点击复制群号"><div class="grid-label">群②</div>932246053</div>
-                <div class="grid-item" data-copy="705945900" title="点击复制群号"><div class="grid-label">群③</div>705945900</div>
-                <div class="grid-item" data-copy="576824899" title="点击复制群号"><div class="grid-label">群④</div>576824899</div>
-                <div class="grid-item" data-copy="182034266" title="点击复制群号"><div class="grid-label">群⑤</div>182034266</div>
-                <div class="grid-item" data-copy="980059512" title="点击复制群号"><div class="grid-label">群⑥</div>980059512</div>
+                <div class="grid-item" data-copy="38498290053" title="点击复制抖音号"><div class="grid-label">抖音号</div>38498290053</div>
+            </div>
+            <p class="tip">打开抖音搜索抖音号 <b>38498290053</b> 即可关注（点击上方卡片复制）</p>
+        </div>
+
+        <button class="toggle-btn" onclick="toggle(this,'s3')">🐧 QQ 群</button>
+        <div class="toggle-content" id="s3">
+            <p class="tip">群密码：<b>我爱祖国</b> · 点击群号可复制并跳转 QQ 入群</p>
+            <div class="grid">
+                <a class="grid-item qq-join" href="#" data-uin="631328597" data-hex="7b2267726f757055696e223a3633313332383539372c2274696d657374616d70223a302c22617574684b6579223a22227d" title="点击跳转入群"><div class="grid-label">群①</div>631328597</a>
+                <a class="grid-item qq-join" href="#" data-uin="705945900" data-hex="7b2267726f757055696e223a3730353934353930302c2274696d657374616d70223a302c22617574684b6579223a22227d" title="点击跳转入群"><div class="grid-label">群③</div>705945900</a>
+                <a class="grid-item qq-join" href="#" data-uin="182034266" data-hex="7b2267726f757055696e223a3138323033343236362c2274696d657374616d70223a302c22617574684b6579223a22227d" title="点击跳转入群"><div class="grid-label">群⑤</div>182034266</a>
+                <a class="grid-item qq-join" href="#" data-uin="980059512" data-hex="7b2267726f757055696e223a3938303035393531322c2274696d657374616d70223a302c22617574684b6579223a22227d" title="点击跳转入群"><div class="grid-label">群⑥</div>980059512</a>
             </div>
         </div>
     </div>
@@ -2670,9 +2768,9 @@
     </div>
 </div>
 
-<script src="games.js?v=20261229"></script>
-<script src="images.js?v=20261229"></script>
-<script src="details.js?v=20261229"></script>
+<script src="games.js?v=20261229b"></script>
+<script src="images.js?v=20261229b"></script>
+<script src="details.js?v=20261229b"></script>
 <script>
     function toggle(btn, id){
         const el = document.getElementById(id);
@@ -3493,7 +3591,7 @@
             if (descLoading[ci]) { descLoading[ci].push(deliver); return; }
             descLoading[ci] = [deliver];
             var sc = document.createElement('script');
-            sc.src = 'desc' + ci + '.js?v=20261229';
+            sc.src = 'desc' + ci + '.js?v=20261229b';
             sc.onload = function () {
                 var q = descLoading[ci] || []; descLoading[ci] = null;
                 q.forEach(function (f) { f(); });
@@ -3523,7 +3621,7 @@
             if (galleryLoading[ci]) { galleryLoading[ci].push(deliver); return; }
             galleryLoading[ci] = [deliver];
             var sc = document.createElement('script');
-            sc.src = 'gallery' + ci + '.js?v=20261229';
+            sc.src = 'gallery' + ci + '.js?v=20261229b';
             sc.onload = sc.onerror = function () {
                 var q = galleryLoading[ci] || []; galleryLoading[ci] = null;
                 q.forEach(function (f) { f(); });
@@ -3673,7 +3771,6 @@
             curDetail = it;
             /* 封面 + 多图图库 */
             coverImg.alt = (d && d.title) || it.n;
-            setupGallery(it.c, it.img || '');
             if (it.img) {
                 coverImg.src = it.img;
                 coverImg.hidden = false;
@@ -3681,6 +3778,8 @@
                 coverImg.hidden = true;
                 coverImg.removeAttribute('src');
             }
+            /* 先设兜底封面，再加载图库；图库就绪后 setGallery(0) 用 gallery[0] 覆盖 */
+            setupGallery(it.c, it.img || '');
             /* 标题 / 外文名（无详情的条目：目录名按换行拆成 中文名 + 外文名） */
             var tRaw = String((d && d.title) || it.n).replace(/\r/g, '');
             var alt = (d && d.alt) || '';
@@ -4127,6 +4226,40 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
         if (b && b.dataset.tab === 'forum') setTimeout(load, 40);
     });
     if (location.hash === '#forum') setTimeout(load, 120);
+})();
+
+/* ===== QQ 群点击：复制群号 + 跳转 QQ 入群 ===== */
+(function () {
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+        }
+    }
+    document.querySelectorAll('.qq-join').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            e.preventDefault();
+            var uin = a.getAttribute('data-uin');
+            var hex = a.getAttribute('data-hex');
+            copyText(uin);
+            var ua = navigator.userAgent || '';
+            var mobile = /Android|iPhone|iPad|iPod|Mobile|QQ\//i.test(ua);
+            var url = mobile
+                ? 'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=' + uin + '&card_type=group&source=qrcode'
+                : 'tencent://groupwpa/?subcmd=all&param=' + hex;
+            var lbl = a.querySelector('.grid-label');
+            var old = lbl ? lbl.textContent : '';
+            if (lbl) { lbl.textContent = '✓ 已复制'; setTimeout(function () { lbl.textContent = old; }, 1600); }
+            try {
+                var ifr = document.createElement('iframe');
+                ifr.style.display = 'none';
+                ifr.src = url;
+                document.body.appendChild(ifr);
+                setTimeout(function () { try { document.body.removeChild(ifr); } catch (x) {} }, 1500);
+            } catch (x) { location.href = url; }
+            var te = document.getElementById('toast');
+            if (te) { te.textContent = '已复制群号 ' + uin + '，正在打开 QQ…'; te.classList.add('show'); setTimeout(function () { te.classList.remove('show'); }, 1800); }
+        });
+    });
 })();
 </script>
 </body>
