@@ -2837,7 +2837,7 @@
             return;
         }
 
-        const PAGE = 50;
+        const PAGE = 24;
 
         const CATS = [
             { key: 'all', icon: '🗂', label: '全部' },
@@ -3629,6 +3629,28 @@
             document.head.appendChild(sc);
         }
 
+        /* 缩略图按需加载：只加载可视区 + 当前前后各 1 张，避免一次并发几十张大图 */
+        var thumbIO = null;
+        function loadThumb(img) {
+            if (!img || !img.getAttribute('data-src')) return;
+            img.src = img.getAttribute('data-src');
+            img.removeAttribute('data-src');
+        }
+        function watchThumbs() {
+            if (thumbIO) { thumbIO.disconnect(); thumbIO = null; }
+            var imgs = coverThumbs.querySelectorAll('img[data-src]');
+            if (!('IntersectionObserver' in window)) {
+                for (var i = 0; i < imgs.length; i++) loadThumb(imgs[i]);
+                return;
+            }
+            thumbIO = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) { loadThumb(e.target); thumbIO.unobserve(e.target); }
+                });
+            }, { root: coverThumbs, rootMargin: '120px' });
+            for (var j = 0; j < imgs.length; j++) thumbIO.observe(imgs[j]);
+        }
+
         function setGallery(idx) {
             if (!gallery.length) return;
             galleryIdx = (idx % gallery.length + gallery.length) % gallery.length;
@@ -3637,6 +3659,9 @@
             coverCount.textContent = (galleryIdx + 1) + ' / ' + gallery.length;
             var ths = coverThumbs.querySelectorAll('.cover-thumb');
             for (var i = 0; i < ths.length; i++) ths[i].classList.toggle('on', i === galleryIdx);
+            [galleryIdx - 1, galleryIdx, galleryIdx + 1].forEach(function (n) {
+                if (ths[n]) { var im = ths[n].querySelector('img'); if (im) loadThumb(im); }
+            });
             if (ths[galleryIdx] && ths[galleryIdx].scrollIntoView) {
                 try { ths[galleryIdx].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
             }
@@ -3644,6 +3669,7 @@
 
         function setupGallery(code, fallback) {
             gallery = []; galleryIdx = 0;
+            if (thumbIO) { thumbIO.disconnect(); thumbIO = null; }
             coverThumbs.innerHTML = ''; coverThumbs.hidden = true;
             coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
             if (fallback) gallery = [fallback];
@@ -3661,9 +3687,10 @@
                 coverThumbs.hidden = false;
                 var html = '';
                 gallery.forEach(function (u, i) {
-                    html += '<button class="cover-thumb' + (i === 0 ? ' on' : '') + '" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 张"><img loading="lazy" decoding="async" src="' + esc(u) + '" alt=""></button>';
+                    html += '<button class="cover-thumb' + (i === 0 ? ' on' : '') + '" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 张"><img loading="lazy" decoding="async" data-src="' + esc(u) + '" alt=""></button>';
                 });
                 coverThumbs.innerHTML = html;
+                watchThumbs();
                 setGallery(0);
             });
         }
@@ -3864,6 +3891,7 @@
             modalEl.hidden = true;
             coverImg.src = '';
             gallery = []; galleryIdx = 0;
+            if (thumbIO) { thumbIO.disconnect(); thumbIO = null; }
             coverThumbs.innerHTML = ''; coverThumbs.hidden = true;
             coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
             document.body.style.overflow = '';
