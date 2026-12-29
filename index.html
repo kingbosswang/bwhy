@@ -1563,6 +1563,36 @@
             object-fit: contain;
             background: #eef2f8;
         }
+        .cover-stage { position: relative; background: #eef2f8; }
+        .cover-stage .cover-big { background: transparent; }
+        .cover-nav {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 54px; padding: 0; border: 0; border-radius: 10px;
+            background: rgba(20, 24, 40, .45); color: #fff; font-size: 30px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: background .15s; z-index: 2;
+        }
+        .cover-nav:hover { background: rgba(20, 24, 40, .72); }
+        .cover-nav.prev { left: 8px; }
+        .cover-nav.next { right: 8px; }
+        .cover-nav[hidden] { display: none; }
+        .cover-count {
+            position: absolute; right: 10px; bottom: 10px; z-index: 2;
+            padding: 3px 9px; border-radius: 999px; background: rgba(20, 24, 40, .62);
+            color: #fff; font-size: 12px; letter-spacing: .3px; pointer-events: none;
+        }
+        .cover-count[hidden] { display: none; }
+        .cover-thumbs {
+            display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px;
+            background: #f5f7fb; border-bottom: 1px solid #eef1f7; scrollbar-width: thin;
+        }
+        .cover-thumbs[hidden] { display: none; }
+        .cover-thumb {
+            flex: 0 0 auto; width: 64px; height: 48px; padding: 0; border: 2px solid transparent;
+            border-radius: 6px; overflow: hidden; background: #e6ebf3; cursor: pointer; opacity: .72;
+        }
+        .cover-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .cover-thumb.on { border-color: #7c5cff; opacity: 1; }
         .cover-meta { padding: 14px 16px 16px; }
         .cover-title {
             position: relative;
@@ -2612,7 +2642,13 @@
 
 <div class="cover-modal" id="coverModal" hidden>
     <div class="cover-dialog" role="dialog" aria-modal="true" aria-label="游戏详情">
-        <img class="cover-big" id="coverBig" src="" alt="">
+        <div class="cover-stage" id="coverStage">
+            <img class="cover-big" id="coverBig" src="" alt="">
+            <button class="cover-nav prev" id="coverPrev" type="button" aria-label="上一张" hidden>‹</button>
+            <button class="cover-nav next" id="coverNext" type="button" aria-label="下一张" hidden>›</button>
+            <span class="cover-count" id="coverCount" hidden></span>
+        </div>
+        <div class="cover-thumbs" id="coverThumbs" hidden></div>
         <div class="cover-meta">
             <div class="cover-actions">
                 <button class="code-badge" id="coverCode" type="button" title="点击复制序号"></button>
@@ -2634,9 +2670,9 @@
     </div>
 </div>
 
-<script src="games.js?v=20261228"></script>
-<script src="images.js"></script>
-<script src="details.js?v=20261228"></script>
+<script src="games.js?v=20261229"></script>
+<script src="images.js?v=20261229"></script>
+<script src="details.js?v=20261229"></script>
 <script>
     function toggle(btn, id){
         const el = document.getElementById(id);
@@ -3414,6 +3450,12 @@
         var coverCodeEl  = document.getElementById('coverCode');
         var coverFavEl   = document.getElementById('coverFav');
         var coverDialog  = modalEl.querySelector('.cover-dialog');
+        var coverPrev    = document.getElementById('coverPrev');
+        var coverNext    = document.getElementById('coverNext');
+        var coverCount   = document.getElementById('coverCount');
+        var coverThumbs  = document.getElementById('coverThumbs');
+        var gallery = [];
+        var galleryIdx = 0;
         var curDetail = null;
 
         function syncModalFav(code) {
@@ -3451,7 +3493,7 @@
             if (descLoading[ci]) { descLoading[ci].push(deliver); return; }
             descLoading[ci] = [deliver];
             var sc = document.createElement('script');
-            sc.src = 'desc' + ci + '.js';
+            sc.src = 'desc' + ci + '.js?v=20261229';
             sc.onload = function () {
                 var q = descLoading[ci] || []; descLoading[ci] = null;
                 q.forEach(function (f) { f(); });
@@ -3466,6 +3508,66 @@
         function setDesc(desc) {
             coverDescEl.textContent = desc;
             coverDescEl.hidden = !desc;
+        }
+
+        /* 多图图库按需加载：gallery0.js..gallery11.js（分块规则同简介：序号字符编码之和 % 12）
+           数据格式：window.GAME_GALLERIES[i] = {"序号":["url1","url2",...]} */
+        var galleryLoading = {};
+        function ensureGallery(code, cb) {
+            var ci = descChunkNo(code);
+            var deliver = function () {
+                var chunk = (window.GAME_GALLERIES || {})[ci] || {};
+                if (cb) cb(chunk[code] || []);
+            };
+            if (window.GAME_GALLERIES && window.GAME_GALLERIES[ci]) { deliver(); return; }
+            if (galleryLoading[ci]) { galleryLoading[ci].push(deliver); return; }
+            galleryLoading[ci] = [deliver];
+            var sc = document.createElement('script');
+            sc.src = 'gallery' + ci + '.js?v=20261229';
+            sc.onload = sc.onerror = function () {
+                var q = galleryLoading[ci] || []; galleryLoading[ci] = null;
+                q.forEach(function (f) { f(); });
+            };
+            document.head.appendChild(sc);
+        }
+
+        function setGallery(idx) {
+            if (!gallery.length) return;
+            galleryIdx = (idx % gallery.length + gallery.length) % gallery.length;
+            coverImg.src = gallery[galleryIdx];
+            coverImg.hidden = false;
+            coverCount.textContent = (galleryIdx + 1) + ' / ' + gallery.length;
+            var ths = coverThumbs.querySelectorAll('.cover-thumb');
+            for (var i = 0; i < ths.length; i++) ths[i].classList.toggle('on', i === galleryIdx);
+            if (ths[galleryIdx] && ths[galleryIdx].scrollIntoView) {
+                try { ths[galleryIdx].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+            }
+        }
+
+        function setupGallery(code, fallback) {
+            gallery = []; galleryIdx = 0;
+            coverThumbs.innerHTML = ''; coverThumbs.hidden = true;
+            coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
+            if (fallback) gallery = [fallback];
+            ensureGallery(code, function (list) {
+                if (!curDetail || curDetail.c !== code) return;
+                if (list && list.length) gallery = list.slice();
+                if (!gallery.length) return;
+                if (gallery.length < 2) {
+                    setGallery(0);
+                    coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
+                    coverThumbs.hidden = true;
+                    return;
+                }
+                coverPrev.hidden = false; coverNext.hidden = false; coverCount.hidden = false;
+                coverThumbs.hidden = false;
+                var html = '';
+                gallery.forEach(function (u, i) {
+                    html += '<button class="cover-thumb' + (i === 0 ? ' on' : '') + '" type="button" data-i="' + i + '" aria-label="第 ' + (i + 1) + ' 张"><img loading="lazy" decoding="async" src="' + esc(u) + '" alt=""></button>';
+                });
+                coverThumbs.innerHTML = html;
+                setGallery(0);
+            });
         }
 
         /* ===== 详情字段解析（统一所有游戏的展示行：风格 / 版本 / 编号 / 社团 / 标签） ===== */
@@ -3494,7 +3596,7 @@
 
         /* 版本行：从 v + 目录备注(o) 原文里拆出 版本号 / 汉化 / 去码 / 平台 / 更新时间，剩下没认出来的长文本放备注
            标签规则（和目录备注 o 里的写法一致）：
-             汉化：官方中文；不玩黄油自己汉化才标「不玩黄油汉化」，其它含'不玩'前缀的汉化组旧标注统一归到「汉化」，AI/机翻、精翻、普通汉化
+             汉化：按文本实际标注——不玩黄油汉化 →「不玩黄油汉化」；夜酱/叶酱/月兰酱/妖狐工坊/甜族星人/萌你妹/巴比伦/黑猫/吹雪/浅蓝/GG 汉化组 → 各自「XX汉化」；AI/机翻 →「AI汉化」；官方中文/官中 →「官方中文」；精翻 →「精翻汉化」；生肉 →「生肉」；其余含汉化 →「汉化」
              去码：官方步兵/官中步兵 →「官方步兵」；搬运他人已去码 →「去码」；不玩黄油自己去马赛克 →「不玩黄油去码」 */
         function parseVerInfo(v, note) {
             var raw = String(v || '').replace(/#/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3518,11 +3620,12 @@
                 if (res.ver.indexOf(out) === -1 && res.ver.length < 2) res.ver.push(out);
                 return ' ';
             });
-            /* 不玩黄油：只负责去码（自己去马赛克）；「不玩黄油汉化/精翻汉化」是旧标注，不再当作汉化 */
+            /* 不玩黄油：按文本实际标注——写「去码」标「不玩黄油去码」，写「汉化/精翻」标「不玩黄油汉化」 */
             if (OWN.test(full)) {
                 if (/去码|无码|马赛克|解码/.test(full)) res.trans.push('不玩黄油去码');
+                if (/汉化|精翻/.test(full)) res.trans.push('不玩黄油汉化');
             } else if (/不玩.{0,2}汉化|不玩.{0,2}精翻/.test(full)) {
-                res.trans.push('汉化');
+                res.trans.push('不玩黄油汉化');
             }
             if (/叶酱/.test(full)) res.trans.push('叶酱汉化');
             if (/夜酱/.test(full)) res.trans.push('夜酱汉化');
@@ -3532,7 +3635,10 @@
             if (/萌你妹/.test(full)) res.trans.push('萌你妹汉化');
             if (/巴比伦/.test(full)) res.trans.push('巴比伦汉化');
             if (/黑猫/.test(full)) res.trans.push('黑猫汉化');
-            if (/ai汉化|机翻/i.test(full)) res.trans.push('AI汉化');
+            if (/吹雪/.test(full)) res.trans.push('吹雪汉化');
+            if (/浅蓝/.test(full)) res.trans.push('浅蓝汉化');
+            if (/GG汉化/.test(full)) res.trans.push('GG汉化');
+            if (/ai汉化|机翻|ai内嵌|内嵌ai/i.test(full)) res.trans.push('AI汉化');
             if (/精翻/.test(full) && !res.trans.some(function (t) { return /汉化$/.test(t); })) res.trans.push('精翻汉化');
             if (/官中|官方中文/.test(full)) res.trans.push('官方中文');
             if (/生肉/.test(full)) res.trans.push('生肉');
@@ -3565,10 +3671,11 @@
         function openDetail(it) {
             var d = it.detail;
             curDetail = it;
-            /* 封面 */
+            /* 封面 + 多图图库 */
+            coverImg.alt = (d && d.title) || it.n;
+            setupGallery(it.c, it.img || '');
             if (it.img) {
                 coverImg.src = it.img;
-                coverImg.alt = (d && d.title) || it.n;
                 coverImg.hidden = false;
             } else {
                 coverImg.hidden = true;
@@ -3657,6 +3764,9 @@
         function closeCover() {
             modalEl.hidden = true;
             coverImg.src = '';
+            gallery = []; galleryIdx = 0;
+            coverThumbs.innerHTML = ''; coverThumbs.hidden = true;
+            coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
             document.body.style.overflow = '';
         }
 
@@ -3668,8 +3778,19 @@
         });
         document.getElementById('coverClose').addEventListener('click', closeCover);
         coverCodeEl.addEventListener('click', function () { copyText(coverCodeEl.textContent.trim()); });
+        coverPrev.addEventListener('click', function (e) { e.stopPropagation(); setGallery(galleryIdx - 1); });
+        coverNext.addEventListener('click', function (e) { e.stopPropagation(); setGallery(galleryIdx + 1); });
+        coverThumbs.addEventListener('click', function (e) {
+            var b = e.target.closest('.cover-thumb');
+            if (!b) return;
+            setGallery(parseInt(b.getAttribute('data-i'), 10) || 0);
+        });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !modalEl.hidden) closeCover();
+            if (!modalEl.hidden && gallery.length > 1) {
+                if (e.key === 'ArrowLeft') setGallery(galleryIdx - 1);
+                if (e.key === 'ArrowRight') setGallery(galleryIdx + 1);
+            }
         });
 
         renderTagChips();
