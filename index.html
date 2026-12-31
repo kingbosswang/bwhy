@@ -1636,6 +1636,57 @@
         }
         .cover-actions .code-badge { font-size: .86em; padding: 5px 12px; }
         .cover-hint { flex-basis: 100%; font-size: .76em; color: #9aa7b8; }
+        .discuss-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d2ff;
+            border-radius: 999px;
+            background: #f4f1ff;
+            color: #6b4ce6;
+            font-size: .8em;
+            font-weight: 600;
+            line-height: 1.6;
+            cursor: pointer;
+            transition: background .15s, color .15s;
+        }
+        .discuss-btn:hover { background: #ebe5ff; }
+        .discuss-btn.on { background: #7c5cff; border-color: #7c5cff; color: #fff; }
+        .cover-stats { flex-basis: 100%; display: flex; gap: 14px; font-size: .78em; color: #7b8798; }
+        .cover-stats b { color: #2b3445; font-weight: 700; }
+        /* ---- 每游戏讨论独立页（详情弹窗内切换视图） ---- */
+        .cover-dialog.discuss-mode > *:not(.discuss-page) { display: none !important; }
+        .discuss-page { padding: 14px 16px 18px; }
+        .discuss-page[hidden] { display: none; }
+        .discuss-page-head {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 10px; padding-bottom: 10px;
+            border-bottom: 1px solid #eef1f7;
+        }
+        .discuss-back {
+            flex: none; padding: 5px 10px; border: 1px solid #e3e8f2; border-radius: 999px;
+            background: #f4f6fb; color: #5b6b80; font-size: .8em; line-height: 1.4; cursor: pointer;
+        }
+        .discuss-back:hover { background: #e9eef8; color: #223; }
+        .discuss-page-title { flex: 1; font-weight: 700; font-size: .95em; color: #2b3445; }
+        .discuss-count { font-size: .8em; color: #8a94a6; flex: none; }
+        .discuss-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+        .discuss-empty { font-size: .82em; color: #a8b2c0; padding: 4px 0; }
+        .discuss-item { background: #f7f9fd; border-radius: 10px; padding: 8px 10px; }
+        .discuss-meta { font-size: .74em; color: #8a94a6; margin-bottom: 3px; }
+        .discuss-body { font-size: .86em; color: #2b3445; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+        .discuss-reply { margin-top: 5px; font-size: .8em; color: #4a6cf7; background: #eef2ff; border-radius: 8px; padding: 5px 8px; }
+        .discuss-form input, .discuss-form textarea {
+            width: 100%; box-sizing: border-box; font: inherit; font-size: .86em;
+            padding: 8px 10px; border: 1px solid #dde3ee; border-radius: 9px; background: #fff; outline: none;
+        }
+        .discuss-form input:focus, .discuss-form textarea:focus { border-color: #9aa9f0; }
+        .discuss-form input { margin-bottom: 6px; }
+        .discuss-form textarea { min-height: 70px; resize: vertical; line-height: 1.55; }
+        .discuss-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+        .discuss-msg { font-size: .78em; color: #8a94a6; flex: 1; }
+        .discuss-msg.ok { color: #12a06b; }
+        .discuss-msg.err { color: #e04545; }
+        .discuss-send { padding: 6px 16px; border: 0; border-radius: 999px; background: #7c5cff; color: #fff; font-size: .84em; font-weight: 600; cursor: pointer; }
+        .discuss-send:disabled { opacity: .55; cursor: default; }
 
         /* ---- 标签筛选 / 收藏 / 网格视图 / 详情字段 ---- */
         .feat-row { margin-top: 0; }
@@ -2248,6 +2299,7 @@
         <button type="button" class="tab-btn" data-tab="catalog" role="tab" aria-selected="false">📚 游戏目录</button>
         <button type="button" class="tab-btn" data-tab="guide" role="tab" aria-selected="false">🛠 使用教程</button>
         <button type="button" class="tab-btn" data-tab="forum" role="tab" aria-selected="false">📝 留言</button>
+        <button type="button" class="tab-btn" data-tab="social" role="tab" aria-selected="false">📱 社群关注</button>
         <button type="button" class="tab-btn" data-tab="support" role="tab" aria-selected="false">☕ 支持作者</button>
     </nav>
 
@@ -2300,6 +2352,11 @@
         <p class="card-sub">不知道下哪个、怎么解压、手机能不能玩、解压密码是什么 —— 都写在「使用教程」里了。</p>
         <a class="btn btn-blue" href="#guide">👉 打开使用教程</a>
     </div>
+
+    </section>
+
+
+    <section class="panel" id="panel-social" role="tabpanel" hidden>
 
     <div class="card">
         <h2>📱 社群 &amp; 关注</h2>
@@ -2751,8 +2808,10 @@
             <div class="cover-actions">
                 <button class="code-badge" id="coverCode" type="button" title="点击复制序号"></button>
                 <button class="fav-btn modal-fav" id="coverFav" type="button">♡ 收藏</button>
+                <button class="discuss-btn" id="coverDiscuss" type="button">💬 讨论</button>
                 <button class="cover-close" id="coverClose" type="button" aria-label="关闭">✕</button>
                 <span class="cover-hint">点序号复制，去网盘搜索</span>
+                <span class="cover-stats" id="coverStats" hidden></span>
             </div>
             <div class="cover-title" id="coverTitle"></div>
             <div class="cover-alt" id="coverAlt" hidden></div>
@@ -2765,12 +2824,26 @@
             </div>
             <div class="detail-desc" id="coverDesc" hidden></div>
         </div>
+        <div class="discuss-page" id="discussBox" hidden>
+            <div class="discuss-page-head">
+                <button class="discuss-back" id="discussBack" type="button">‹ 返回详情</button>
+                <span class="discuss-page-title" id="discussTitle">💬 游戏讨论</span>
+                <span class="discuss-count" id="discussCount"></span>
+            </div>
+            <div class="discuss-list" id="discussList"></div>
+            <div class="discuss-form">
+                <input id="dName" type="text" maxlength="16" placeholder="昵称（可不填）" autocomplete="off">
+                <textarea id="dContent" maxlength="300" placeholder="聊聊这款游戏的可玩性、攻略、避坑…（不要发链接 / QQ / 微信）"></textarea>
+                <input id="dHp" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
+                <div class="discuss-foot"><span class="discuss-msg" id="dMsg"></span><button class="discuss-send" id="dSend" type="button">发送</button></div>
+            </div>
+        </div>
     </div>
 </div>
 
-<script src="games.js?v=20261229b"></script>
-<script src="images.js?v=20261229b"></script>
-<script src="details.js?v=20261229b"></script>
+<script src="games.js?v=20261231"></script>
+<script src="images.js?v=20261231"></script>
+<script src="details.js?v=20261231"></script>
 <script>
     function toggle(btn, id){
         const el = document.getElementById(id);
@@ -3519,7 +3592,9 @@
             if (fav) { toggleFav(fav.getAttribute('data-code')); return; }
             var badge = e.target.closest('.code-badge');
             if (badge) {
-                copyText(badge.textContent.trim());
+                var bc = badge.textContent.trim();
+                copyText(bc);
+                trackHit(bc, 'copy');
                 return;
             }
             var item = e.target.closest('.game-item');
@@ -3555,6 +3630,143 @@
         var gallery = [];
         var galleryIdx = 0;
         var curDetail = null;
+        /* 每游戏讨论 + 统计 */
+        var coverDiscussEl = document.getElementById('coverDiscuss');
+        var coverStatsEl   = document.getElementById('coverStats');
+        var discussBox     = document.getElementById('discussBox');
+        var discussList    = document.getElementById('discussList');
+        var discussCount   = document.getElementById('discussCount');
+        var discussBackEl  = document.getElementById('discussBack');
+        var discussTitleEl = document.getElementById('discussTitle');
+        var dNameEl        = document.getElementById('dName');
+        var dContentEl     = document.getElementById('dContent');
+        var dHpEl          = document.getElementById('dHp');
+        var dSendEl        = document.getElementById('dSend');
+        var dMsgEl         = document.getElementById('dMsg');
+        var discussOpen    = false;
+        var viewTracked    = {};
+
+        function gameApi(path, opt) {
+            var api = (window.BWHY_API || '').replace(/\/$/, '');
+            var bak = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
+            if (!api) return Promise.reject(new Error('no api'));
+            function toJSON(r) { return r.json().catch(function () { return { ok: false }; }); }
+            return fetch(api + path, opt).then(toJSON).catch(function () {
+                if (!bak) throw new Error('network');
+                return fetch(bak + path, opt).then(toJSON);
+            });
+        }
+
+        function setStatsUI(views, copies) {
+            coverStatsEl.innerHTML = '<span>👁 阅读 <b>' + (views || 0) + '</b></span><span>📋 复制序号 <b>' + (copies || 0) + '</b></span>';
+            coverStatsEl.hidden = false;
+        }
+
+        function trackHit(code, ev) {
+            if (!code) return;
+            if (ev === 'view') {
+                if (viewTracked[code]) return;
+                viewTracked[code] = 1;
+            }
+            gameApi('/api/game/hit', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, ev: ev })
+            }).then(function (r) {
+                if (r && r.ok && curDetail && curDetail.c === code) setStatsUI(r.views, r.copies);
+            }).catch(function () {});
+        }
+
+        function loadGameStats(code) {
+            coverStatsEl.hidden = true;
+            coverStatsEl.innerHTML = '';
+            gameApi('/api/game/stats?code=' + encodeURIComponent(code)).then(function (r) {
+                if (!r || !r.ok || !curDetail || curDetail.c !== code) return;
+                var st = (r.stats && r.stats[code]) || { views: 0, copies: 0 };
+                setStatsUI(st.views, st.copies);
+            }).catch(function () {});
+        }
+
+        function fmtAgo(ts) {
+            var d = new Date(ts * 1000), diff = (Date.now() - d.getTime()) / 1000;
+            if (diff < 60) return '刚刚';
+            if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+            if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+            if (diff < 86400 * 7) return Math.floor(diff / 86400) + ' 天前';
+            return (d.getMonth() + 1) + '-' + d.getDate();
+        }
+
+        function renderDiscuss(list, total) {
+            discussCount.textContent = total ? ('共 ' + total + ' 条') : '';
+            coverDiscussEl.textContent = '💬 讨论' + (total ? ' (' + total + ')' : '');
+            discussTitleEl.textContent = '💬 ' + (curDetail ? curDetail.c : '') + ' 讨论' + (total ? '（' + total + '）' : '');
+            if (!list || !list.length) {
+                discussList.innerHTML = '<div class="discuss-empty">还没有人讨论，来当第一个吧</div>';
+                return;
+            }
+            discussList.innerHTML = list.map(function (it) {
+                return '<div class="discuss-item"><div class="discuss-meta">' + esc(it.name) + ' · ' + fmtAgo(it.at) + '</div>' +
+                    '<div class="discuss-body">' + esc(it.content) + '</div>' +
+                    (it.reply ? '<div class="discuss-reply">↳ 站长回复：' + esc(it.reply) + '</div>' : '') + '</div>';
+            }).join('');
+        }
+
+        function loadDiscuss(code) {
+            discussList.innerHTML = '<div class="discuss-empty">加载中…</div>';
+            gameApi('/api/game/posts?code=' + encodeURIComponent(code)).then(function (r) {
+                if (!curDetail || curDetail.c !== code) return;
+                if (!r || !r.ok) { discussList.innerHTML = '<div class="discuss-empty">讨论加载失败，稍后再试</div>'; return; }
+                renderDiscuss(r.items, r.total);
+            }).catch(function () {
+                if (curDetail && curDetail.c === code) discussList.innerHTML = '<div class="discuss-empty">讨论加载失败，稍后再试</div>';
+            });
+        }
+
+        function setDiscussOpen(open, code) {
+            discussOpen = open;
+            discussBox.hidden = !open;
+            coverDialog.classList.toggle('discuss-mode', open);
+            coverDiscussEl.classList.toggle('on', open);
+            if (open) {
+                discussTitleEl.textContent = '💬 ' + code + ' 讨论';
+                coverDialog.scrollTop = 0;
+                loadDiscuss(code);
+            } else {
+                coverDialog.scrollTop = 0;
+            }
+        }
+
+        discussBackEl.addEventListener('click', function () { setDiscussOpen(false); });
+
+        dSendEl.addEventListener('click', function () {
+            var code = curDetail && curDetail.c;
+            if (!code) return;
+            var content = dContentEl.value.trim();
+            if (content.length < 2) { dMsgEl.textContent = '先写点内容吧'; dMsgEl.className = 'discuss-msg err'; return; }
+            dSendEl.disabled = true;
+            dMsgEl.textContent = '发送中…'; dMsgEl.className = 'discuss-msg';
+            gameApi('/api/game/posts', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, name: dNameEl.value.trim(), content: content, website: dHpEl.value })
+            }).then(function (r) {
+                if (r && r.ok) {
+                    dMsgEl.textContent = '发好了 ✔'; dMsgEl.className = 'discuss-msg ok';
+                    dContentEl.value = '';
+                    loadDiscuss(code);
+                } else {
+                    dMsgEl.textContent = (r && r.error) || '发送失败'; dMsgEl.className = 'discuss-msg err';
+                }
+            }).catch(function () {
+                dMsgEl.textContent = '连不上服务器，稍后再试'; dMsgEl.className = 'discuss-msg err';
+            }).then(function () {
+                setTimeout(function () { dSendEl.disabled = false; }, 2000);
+            });
+        });
+
+        coverDiscussEl.addEventListener('click', function () {
+            if (!curDetail) return;
+            if (discussOpen) { setDiscussOpen(false); return; }
+            setDiscussOpen(true, curDetail.c);
+        });
 
         function syncModalFav(code) {
             var on = favs.indexOf(code) !== -1;
@@ -3591,7 +3803,7 @@
             if (descLoading[ci]) { descLoading[ci].push(deliver); return; }
             descLoading[ci] = [deliver];
             var sc = document.createElement('script');
-            sc.src = 'desc' + ci + '.js?v=20261229b';
+            sc.src = 'desc' + ci + '.js?v=20261231';
             sc.onload = function () {
                 var q = descLoading[ci] || []; descLoading[ci] = null;
                 q.forEach(function (f) { f(); });
@@ -3621,7 +3833,7 @@
             if (galleryLoading[ci]) { galleryLoading[ci].push(deliver); return; }
             galleryLoading[ci] = [deliver];
             var sc = document.createElement('script');
-            sc.src = 'gallery' + ci + '.js?v=20261229b';
+            sc.src = 'gallery' + ci + '.js?v=20261231';
             sc.onload = sc.onerror = function () {
                 var q = galleryLoading[ci] || []; galleryLoading[ci] = null;
                 q.forEach(function (f) { f(); });
@@ -3882,6 +4094,13 @@
             coverCodeEl.textContent = it.c;
             syncModalFav(it.c);
             pushRecent(it.c);
+            /* 讨论栏重置 + 阅读统计 */
+            discussOpen = false; discussBox.hidden = true; coverDialog.classList.remove('discuss-mode'); coverDiscussEl.classList.remove('on');
+            coverDiscussEl.textContent = '💬 讨论';
+            discussList.innerHTML = ''; discussCount.textContent = '';
+            dMsgEl.textContent = ''; dMsgEl.className = 'discuss-msg';
+            loadGameStats(it.c);
+            trackHit(it.c, 'view');
             modalEl.hidden = false;
             coverDialog.scrollTop = 0;
             document.body.style.overflow = 'hidden';
@@ -3894,6 +4113,8 @@
             if (thumbIO) { thumbIO.disconnect(); thumbIO = null; }
             coverThumbs.innerHTML = ''; coverThumbs.hidden = true;
             coverPrev.hidden = true; coverNext.hidden = true; coverCount.hidden = true;
+            discussOpen = false; discussBox.hidden = true; coverDialog.classList.remove('discuss-mode'); coverDiscussEl.classList.remove('on');
+            coverStatsEl.hidden = true;
             document.body.style.overflow = '';
         }
 
@@ -3904,7 +4125,11 @@
             if (e.target === modalEl) closeCover();
         });
         document.getElementById('coverClose').addEventListener('click', closeCover);
-        coverCodeEl.addEventListener('click', function () { copyText(coverCodeEl.textContent.trim()); });
+        coverCodeEl.addEventListener('click', function () {
+            var c = coverCodeEl.textContent.trim();
+            copyText(c);
+            trackHit(c, 'copy');
+        });
         coverPrev.addEventListener('click', function (e) { e.stopPropagation(); setGallery(galleryIdx - 1); });
         coverNext.addEventListener('click', function (e) { e.stopPropagation(); setGallery(galleryIdx + 1); });
         coverThumbs.addEventListener('click', function (e) {
@@ -3926,7 +4151,7 @@
 
     /* ================= 标签页路由 ================= */
     (function () {
-        const TABS = ['cloud', 'catalog', 'guide', 'forum', 'support'];
+        const TABS = ['cloud', 'catalog', 'guide', 'forum', 'social', 'support'];
         const bar = document.getElementById('tabbar');
 
         function current() {
