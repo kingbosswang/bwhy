@@ -2013,7 +2013,7 @@
             line-height: 1.75;
             color: #4a5a6a;
         }
-        /* 游戏简介 / 更新日志：可展开收起，默认收起只露前几行 */
+        /* 游戏简介 / 更新日志：可展开收起，简介默认全部藏起来只露标题行 */
         .desc-toggle, .cl-head, .cl-ver {
             display: flex; align-items: center; justify-content: space-between;
             width: 100%; border: none; background: none; cursor: pointer;
@@ -2024,10 +2024,7 @@
             color: #2575fc; font-size: .88em; font-weight: 700; flex: 0 0 auto; margin-left: 8px;
         }
         .desc-body, .cl-text { white-space: pre-wrap; word-break: break-word; }
-        .desc-body.clamped {
-            display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
+        .desc-body[hidden] { display: none; }
         .changelog { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e6eaf2; }
         .cl-item { margin-top: 4px; }
         .cl-ver { font-size: .96em; color: #2575fc; }
@@ -3928,10 +3925,10 @@
             }
             var html = '';
             if (intro) {
-                var longIntro = intro.length > 160;
+                /* 简介默认全部藏起来（长短都一样），只露标题行，点展开才看全文 */
                 html += '<button class="desc-toggle" type="button" aria-expanded="false">📖 游戏简介' +
-                    (longIntro ? '<span class="tg">展开 ▾</span>' : '') + '</button>' +
-                    '<div class="desc-body' + (longIntro ? ' clamped' : '') + '">' + esc(intro) + '</div>';
+                    '<span class="tg">展开 ▾</span></button>' +
+                    '<div class="desc-body" hidden>' + esc(intro) + '</div>';
             }
             if (segs.length) {
                 html += '<div class="changelog">' +
@@ -3956,9 +3953,9 @@
             if (btn.classList.contains('desc-toggle')) {
                 var body = coverDescEl.querySelector('.desc-body');
                 if (!body || !tg) return;
-                var clamped = body.classList.toggle('clamped');
-                tg.textContent = clamped ? '展开 ▾' : '收起 ▴';
-                btn.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+                body.hidden = !body.hidden;
+                tg.textContent = body.hidden ? '展开 ▾' : '收起 ▴';
+                btn.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
             } else {
                 var box = btn.nextElementSibling;
                 if (!box) return;
