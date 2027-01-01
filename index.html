@@ -1179,14 +1179,22 @@
 
         .search-clear.show { display: flex; }
 
+        /* 分类 / 编号 / 内容筛选：横向一排左右滑动，不挤成多行占位置 */
         .chip-row {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 8px;
             margin-top: 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 2px;
         }
+        .chip-row::-webkit-scrollbar, .kind-row::-webkit-scrollbar { display: none; }
 
         .chip {
+            flex: 0 0 auto;
+            white-space: nowrap;
             border: none;
             border-radius: 20px;
             background: #eef1f8;
@@ -1219,13 +1227,19 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
             margin-top: 6px;
             font-size: .82em;
             color: #93a0b1;
         }
+        .kind-row > span { flex: 0 0 auto; white-space: nowrap; }
 
         .chip-mini {
+            flex: 0 0 auto;
+            white-space: nowrap;
             border: none;
             background: none;
             color: #8494a8;
@@ -1691,10 +1705,6 @@
         /* ---- 标签筛选 / 收藏 / 网格视图 / 详情字段 ---- */
         .feat-row { margin-top: 0; }
         .tag-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
             margin: 10px 0 2px;
             padding: 9px 10px;
             background: #f7f9ff;
@@ -1702,8 +1712,16 @@
             border-radius: 12px;
         }
         .tag-row[hidden] { display: none; }
-        .tag-row .label { font-size: .8em; color: #8b98a8; font-weight: 700; margin-right: 2px; }
-        .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag-head { display: flex; align-items: center; justify-content: space-between; }
+        .tag-row .label { font-size: .8em; color: #8b98a8; font-weight: 700; }
+        .tag-toggle {
+            border: none; background: none; color: #2575fc;
+            font-family: inherit; font-size: .8em; font-weight: 700;
+            padding: 2px 4px; cursor: pointer;
+        }
+        .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+        /* 默认收起：只露第一行标签，点「展开」看全部 */
+        .tag-row.collapsed .tag-chips { max-height: 27px; overflow: hidden; }
         .tag-chip {
             border: 1px solid #dde5f2;
             background: #fff;
@@ -1994,9 +2012,26 @@
             font-size: .82em;
             line-height: 1.75;
             color: #4a5a6a;
-            white-space: pre-wrap;
-            word-break: break-word;
         }
+        /* 游戏简介 / 更新日志：可展开收起，默认收起只露前几行 */
+        .desc-toggle, .cl-head, .cl-ver {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; border: none; background: none; cursor: pointer;
+            font-family: inherit; text-align: left; padding: 4px 0;
+            font-size: 1em; font-weight: 700; color: #33415c;
+        }
+        .desc-toggle .tg, .cl-head .tg, .cl-ver .tg {
+            color: #2575fc; font-size: .88em; font-weight: 700; flex: 0 0 auto; margin-left: 8px;
+        }
+        .desc-body, .cl-text { white-space: pre-wrap; word-break: break-word; }
+        .desc-body.clamped {
+            display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .changelog { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e6eaf2; }
+        .cl-item { margin-top: 4px; }
+        .cl-ver { font-size: .96em; color: #2575fc; }
+        .cl-text { padding: 2px 0 8px; }
         .cover-big[hidden] { display: none; }
 
         mark {
@@ -2442,8 +2477,11 @@
             <button class="chip-mini" data-kind="recentupd" type="button" id="kindRecentUpdChip" hidden>🆕 最近更新</button>
         </div>
 
-        <div class="tag-row" id="tagRow" hidden>
-            <span class="label">标签</span>
+        <div class="tag-row collapsed" id="tagRow" hidden>
+            <div class="tag-head">
+                <span class="label">标签</span>
+                <button class="tag-toggle" id="tagToggle" type="button" aria-expanded="false">展开 ▾</button>
+            </div>
             <div class="tag-chips" id="tagChips"></div>
         </div>
 
@@ -2823,6 +2861,7 @@
                 <div class="d-row" id="rowTags" hidden><span class="d-label lb-tags">标签</span><div class="d-val" id="coverTags"></div></div>
             </div>
             <div class="detail-desc" id="coverDesc" hidden></div>
+            <!-- 游戏简介（可展开/收起）+ 更新日志（按版本分段，旧版本保留）由 setDesc 渲染进 #coverDesc -->
         </div>
         <div class="discuss-page" id="discussBox" hidden>
             <div class="discuss-page-head">
@@ -2952,6 +2991,9 @@
                 pub: raw.pb || raw.pub || '',
                 tags: Array.isArray(raw.g) ? raw.g : (Array.isArray(raw.tags) ? raw.tags : []),
                 hasDesc: !!(raw.h || raw.desc), desc: raw.desc || '',
+                /* 更新日志（可选）：details.js 里给游戏加 "cl":[["v1.02","更新说明"],["v1.01","旧说明"]]
+                   新版本加在数组最前面，旧版本保留不删；没填 cl 时会自动从简介文本里解析 vX.Y 分段 */
+                changelog: Array.isArray(raw.cl) ? raw.cl : (Array.isArray(raw.changelog) ? raw.changelog : null),
                 at: String(raw.at || ''),
                 hasTime: !!(raw.at)
             };
@@ -3055,6 +3097,13 @@
             tagChips.innerHTML = html;
             tagRow.hidden = false;
         }
+        /* 标签区收起 / 展开（默认收起，只露第一行） */
+        var tagToggle = document.getElementById('tagToggle');
+        if (tagToggle) tagToggle.addEventListener('click', function () {
+            var collapsed = tagRow.classList.toggle('collapsed');
+            tagToggle.textContent = collapsed ? '展开 ▾' : '收起 ▴';
+            tagToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        });
 
         /* ---- 分类按钮 ---- */
         CATS.forEach(function (cat) {
@@ -3815,10 +3864,100 @@
             document.head.appendChild(sc);
         }
 
-        function setDesc(desc) {
-            coverDescEl.textContent = desc;
-            coverDescEl.hidden = !desc;
+        /* ===== 游戏简介（展开/收起）+ 更新日志（按版本分段） =====
+           更新日志来源二选一：
+           1) details.js 里给游戏加 "cl":[["v1.02","更新说明"],["v1.01","旧说明"]]，新版本加最前面、旧的保留；
+           2) 没填 cl 时，自动从简介文本解析：单独一行以 v版本号 开头（如 v1.02）即为新一段，
+              以后更新游戏只要在简介里追加「v新版本号 + 更新说明」段落即可，旧段落不要删。
+           没有版本段落的游戏不显示更新日志区。 */
+        function parseChangelog(desc) {
+            var lines = String(desc || '').split('\n');
+            var intro = [], segs = [], cur = null;
+            /* 版本段标题：v1.02 / Ver1.06 / 【v1.1.0】 等单独一行 */
+            var verRe = /^\s*[【\[]?\s*(?:ver\.?\s*)?(v\d+(?:\.\d+){1,3}|ver\.?\s*\d+(?:\.\d+){1,3})[】\]]?[：:\s]*(.*)$/i;
+            var headRe = /^\s*(更新日志|更新信息|更新内容|更新介绍|版本更新)[：:]?\s*$/;
+            lines.forEach(function (line) {
+                var m = verRe.exec(line);
+                if (m && line.trim().length <= 40) {
+                    var rest = (m[2] || '').replace(/^(更新介绍|更新日志|更新内容|更新说明)[：:]?\s*/, '');
+                    cur = { v: m[1].replace(/\s+/g, ''), text: rest ? [rest] : [] };
+                    segs.push(cur);
+                } else if (!cur && headRe.test(line)) {
+                    /* 「更新日志：」标题行：之后的内容归入更新日志区（无版本号时整段一段） */
+                    cur = { v: '更新日志', text: [] };
+                    segs.push(cur);
+                } else if (cur) {
+                    cur.text.push(line);
+                } else {
+                    intro.push(line);
+                }
+            });
+            segs = segs.map(function (s) {
+                return { v: s.v, text: s.text.join('\n').trim() };
+            }).filter(function (s) { return s.text; });
+            /* 简介末尾残留的「更新日志/游戏简介：」标题行去掉 */
+            while (intro.length && /^\s*(更新日志|更新信息|更新内容|更新介绍|版本更新|游戏简介)[：:]?\s*$/.test(intro[intro.length - 1])) intro.pop();
+            return { intro: intro.join('\n').trim(), segs: segs };
         }
+        function setDesc(desc, detail) {
+            desc = String(desc || '').trim();
+            var segs = [];
+            var intro = desc;
+            if (detail && detail.changelog && detail.changelog.length) {
+                segs = detail.changelog.map(function (c) {
+                    return Array.isArray(c) ? { v: String(c[0] || ''), text: String(c[1] || '') }
+                                             : { v: String(c.v || ''), text: String(c.text || '') };
+                }).filter(function (s) { return s.v && s.text; });
+            } else if (desc) {
+                var parsed = parseChangelog(desc);
+                if (parsed.segs.length) { intro = parsed.intro; segs = parsed.segs; }
+            }
+            if (!intro && !segs.length) {
+                coverDescEl.innerHTML = '';
+                coverDescEl.hidden = true;
+                return;
+            }
+            var html = '';
+            if (intro) {
+                var longIntro = intro.length > 160;
+                html += '<button class="desc-toggle" type="button" aria-expanded="false">📖 游戏简介' +
+                    (longIntro ? '<span class="tg">展开 ▾</span>' : '') + '</button>' +
+                    '<div class="desc-body' + (longIntro ? ' clamped' : '') + '">' + esc(intro) + '</div>';
+            }
+            if (segs.length) {
+                html += '<div class="changelog">' +
+                    '<button class="cl-head" type="button" aria-expanded="false">📝 更新日志（' + segs.length + ' 个版本）<span class="tg">展开 ▾</span></button>' +
+                    '<div class="cl-list" hidden>' +
+                    segs.map(function (s, i) {
+                        return '<div class="cl-item">' +
+                            '<button class="cl-ver" type="button" aria-expanded="' + (i === 0 ? 'true' : 'false') + '">' +
+                            esc(s.v) + '<span class="tg">' + (i === 0 ? '收起 ▴' : '展开 ▾') + '</span></button>' +
+                            '<div class="cl-text"' + (i === 0 ? '' : ' hidden') + '>' + esc(s.text) + '</div></div>';
+                    }).join('') +
+                    '</div></div>';
+            }
+            coverDescEl.innerHTML = html;
+            coverDescEl.hidden = false;
+        }
+        /* 简介 / 更新日志展开收起（事件委托，只绑一次） */
+        coverDescEl.addEventListener('click', function (e) {
+            var btn = e.target.closest('.desc-toggle, .cl-head, .cl-ver');
+            if (!btn) return;
+            var tg = btn.querySelector('.tg');
+            if (btn.classList.contains('desc-toggle')) {
+                var body = coverDescEl.querySelector('.desc-body');
+                if (!body || !tg) return;
+                var clamped = body.classList.toggle('clamped');
+                tg.textContent = clamped ? '展开 ▾' : '收起 ▴';
+                btn.setAttribute('aria-expanded', clamped ? 'false' : 'true');
+            } else {
+                var box = btn.nextElementSibling;
+                if (!box) return;
+                box.hidden = !box.hidden;
+                if (tg) tg.textContent = box.hidden ? '展开 ▾' : '收起 ▴';
+                btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+            }
+        });
 
         /* 多图图库按需加载：gallery0.js..gallery11.js（分块规则同简介：序号字符编码之和 % 12）
            数据格式：window.GAME_GALLERIES[i] = {"序号":["url1","url2",...]} */
@@ -4082,13 +4221,13 @@
                 coverTagsEl.innerHTML = '';
                 rowTagsEl.hidden = true;
             }
-            /* 简介（按需加载分块；过长时折叠，可展开/收起） */
+            /* 简介（按需加载分块；可展开/收起，下方更新日志按版本分段） */
             if (d && d.hasDesc && !d.desc) {
-                coverDescEl.textContent = '简介加载中…';
+                coverDescEl.innerHTML = '<div class="desc-body">简介加载中…</div>';
                 coverDescEl.hidden = false;
-                        ensureDesc(it, function () { if (curDetail === it) setDesc(d.desc || ''); });
+                        ensureDesc(it, function () { if (curDetail === it) setDesc(d.desc || '', d); });
             } else {
-                setDesc((d && d.desc) || '');
+                setDesc((d && d.desc) || '', d);
             }
             /* 序号 / 收藏 */
             coverCodeEl.textContent = it.c;
