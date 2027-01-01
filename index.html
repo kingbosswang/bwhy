@@ -4515,6 +4515,45 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
     });
 })();
 </script>
+<script>
+/* 下载/复制计数（后台统计，页面不显示） */
+(function () {
+    function report(ev, kind) {
+        try {
+            var body = JSON.stringify({ ev: ev, kind: kind });
+            var api = (window.BWHY_API || 'https://bwhy-forum.1109922579.workers.dev').replace(/\/$/, '');
+            fetch(api + '/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true })
+                .catch(function () {
+                    var bak = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
+                    if (bak && bak !== api) fetch(bak + '/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+                });
+        } catch (e) {}
+    }
+    document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var drive = t.closest('.drive-card');
+        if (drive) {
+            var kind = drive.classList.contains('drive-xunlei') ? 'xunlei'
+                : drive.classList.contains('drive-uc') ? 'uc'
+                : drive.classList.contains('drive-baidu') ? 'baidu' : 'other';
+            report('download', kind);
+            return;
+        }
+        var dl = t.closest('a[download]');
+        if (dl) {
+            report('download', dl.id === 'dxDownload' ? 'video' : (/\.xlsx/.test(dl.getAttribute('href') || '') ? 'xlsx' : 'other'));
+            return;
+        }
+        if (t.closest('.code-badge')) { report('copy', 'code'); return; }
+        var cp = t.closest('[data-copy]');
+        if (cp) {
+            var v = cp.getAttribute('data-copy') || '';
+            report('copy', v === 'bwhy' ? 'extract' : (cp.classList.contains('copy-btn') ? 'password' : 'other'));
+        }
+    }, true);
+})();
+</script>
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ffcead46def74289bc67f05bedd47073"}'></script>
 <!-- End Cloudflare Web Analytics -->
