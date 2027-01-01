@@ -3873,18 +3873,27 @@
         function parseChangelog(desc) {
             var lines = String(desc || '').split('\n');
             var intro = [], segs = [], cur = null;
-            /* 版本段标题：v1.02 / Ver1.06 / 【v1.1.0】 等单独一行 */
-            var verRe = /^\s*[【\[]?\s*(?:ver\.?\s*)?(v\d+(?:\.\d+){1,3}|ver\.?\s*\d+(?:\.\d+){1,3})[】\]]?[：:\s]*(.*)$/i;
-            var headRe = /^\s*(更新日志|更新信息|更新内容|更新介绍|版本更新)[：:]?\s*$/;
+            /* 版本段标题单独一行，兼容写法：
+               v1.02 / Ver1.06 / 【v1.1.0】 / ◆v1.10更新内容 / Version 2（更新内容） /
+               v2026-02-25更新介绍 / 0.8.2 更新内容 / 1.1.4更新介绍 / 5.18更新 /
+               2024年9月7日内容更新 等（裸版本号必须带「更新」字样，防误拆正文数字） */
+            var verRe = /^[\s\ufeff◆■▼○〇●·・★☆♦️=【\[]*(?:【更新日志】\s*)?(?:体验版|正式版|最新版)?\s*(v\d+(?:\.\d+){1,3}|ver\.?\s*\d+(?:\.\d+){1,3}|version\s*\d+(?:\.\d+){0,3}|v\d{4,}|v\d{4}-\d{2}-\d{2}|v[a-z]\d+(?:\.\d+)+[a-z]?|\d+(?:\.\d+){1,3}(?=\s*(?:版)?\s*更新)|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日(?=\s*(?:内容)?更新))[】\]]?\s*(?:版)?\s*(?:更新内容|更新介绍|更新说明|更新日志|更新信息|更新)?[：:\s（(]*(.*)$/i;
+            /* 更新标题段：更新日志 / 更新说明 / 本次更新： / ◆更新信息◆ 等（冒号须紧跟标题词，
+               「本次更新尝试了…：」这类正文句子不拆） */
+            var headRe = /^[\s\ufeff◆■▼○〇●·・★☆♦️=【\[]*(更新日志|更新信息|更新内容|更新介绍|更新说明|更新日记|更新详情|更新记录|更新資訊|更新內容|更新説明|版本更新|本次更新内容|本次更新|完整更新内容|游戏更新|小型更新\/补丁说明)(?:[】\]◆■○〇\s]*$|[】\]◆■○〇\s]*[：:]\s*(.*)$)/;
             lines.forEach(function (line) {
                 var m = verRe.exec(line);
+                /* 防误拆：「Ver1.31中公开了…」「v1.1开始的话…」是正文句子，不是版本标题 */
+                if (m && /^(中|之后|开始|的话|计划|已经|将要|是)/.test((m[2] || '').trim())) m = null;
                 if (m && line.trim().length <= 40) {
-                    var rest = (m[2] || '').replace(/^(更新介绍|更新日志|更新内容|更新说明)[：:]?\s*/, '');
+                    var rest = (m[2] || '').replace(/^[）)】\]]\s*/, '').replace(/^(更新介绍|更新日志|更新内容|更新说明)[：:]?\s*/, '');
                     cur = { v: m[1].replace(/\s+/g, ''), text: rest ? [rest] : [] };
                     segs.push(cur);
-                } else if (!cur && headRe.test(line)) {
+                } else if (!cur && line.trim().length <= 30 && headRe.test(line)) {
                     /* 「更新日志：」标题行：之后的内容归入更新日志区（无版本号时整段一段） */
-                    cur = { v: '更新日志', text: [] };
+                    var hm = headRe.exec(line);
+                    var hrest = (hm[2] || '').trim();
+                    cur = { v: '更新日志', text: hrest ? [hrest] : [] };
                     segs.push(cur);
                 } else if (cur) {
                     cur.text.push(line);
@@ -3896,7 +3905,7 @@
                 return { v: s.v, text: s.text.join('\n').trim() };
             }).filter(function (s) { return s.text; });
             /* 简介末尾残留的「更新日志/游戏简介：」标题行去掉 */
-            while (intro.length && /^\s*(更新日志|更新信息|更新内容|更新介绍|版本更新|游戏简介)[：:]?\s*$/.test(intro[intro.length - 1])) intro.pop();
+            while (intro.length && /^[\s◆■▼○〇●·・【\[]*(更新日志|更新信息|更新内容|更新介绍|更新说明|版本更新|本次更新|游戏简介)[】\]◆■○〇\s]*[：:]?\s*$/.test(intro[intro.length - 1])) intro.pop();
             return { intro: intro.join('\n').trim(), segs: segs };
         }
         function setDesc(desc, detail) {
