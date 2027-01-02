@@ -610,6 +610,9 @@
 
         .forum-rule { font-size: .78em; color: #a8b2c0; margin: 10px 0 0; }
 
+        .latest-more { float: right; font-size: .8em; color: #5b6ff0; cursor: pointer; font-weight: 400; }
+        .latest-item { padding: 10px 0; border-bottom: 1px solid #eef1f6; cursor: pointer; }
+        .latest-item:last-child { border-bottom: 0; }
         .post-item { padding: 14px 0; border-bottom: 1px solid #eef1f6; }
         .post-item:last-child { border-bottom: 0; }
 
@@ -2342,6 +2345,11 @@
         <p class="notice-hello">兄弟们！😘，我回来了</p>
         <ul class="notice-list">
         </ul>
+    </div>
+
+    <div class="card" id="latestCard">
+        <h2>💬 最新留言 <span class="latest-more" id="latestMore">去留言板 ›</span></h2>
+        <div id="latestList"><span class="forum-empty">加载中…</span></div>
     </div>
 
     <div class="card" id="cloudCard">
@@ -4618,6 +4626,37 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
         });
     });
 
+    // 首页最新留言（打开页面就加载最近 3 条，点任意一条进留言板）
+    function goForum() {
+        var b = document.querySelector('[data-tab="forum"]');
+        if (b) b.click();
+    }
+    function loadLatest() {
+        var box = $('latestList');
+        if (!box) return;
+        api('/api/posts?page=1').then(function (r) {
+            if (!r.ok || !r.items || !r.items.length) {
+                box.innerHTML = '<span class="forum-empty">还没有留言，来当第一个吧</span>';
+                return;
+            }
+            box.innerHTML = r.items.slice(0, 3).map(function (it) {
+                var tag = it.kind === 'req'
+                    ? '<span class="post-tag req">求资源 ' + esc(it.code) + '</span>'
+                    : '<span class="post-tag">留言</span>';
+                var text = String(it.content || '');
+                if (text.length > 80) text = text.slice(0, 80) + '…';
+                return '<div class="latest-item">' +
+                    '<div class="post-meta">' + tag + esc(it.name) + ' · ' + fmt(it.at) + '</div>' +
+                    '<div class="post-body">' + esc(text) + '</div></div>';
+            }).join('');
+        }).catch(function () {
+            box.innerHTML = '<span class="forum-empty">留言加载失败，点「去留言板」看看</span>';
+        });
+    }
+    var latestCard = $('latestCard');
+    if (latestCard) latestCard.addEventListener('click', goForum);
+    loadLatest();
+
     // 切到留言页时才加载
     document.getElementById('tabbar').addEventListener('click', function (e) {
         var b = e.target.closest('[data-tab]');
@@ -4697,6 +4736,42 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
             report('copy', v === 'bwhy' ? 'extract' : (cp.classList.contains('copy-btn') ? 'password' : 'other'));
         }
     }, true);
+})();
+</script>
+<script>
+/* 访客停留时长（后台统计，页面不显示；只记随机 session，不记身份） */
+(function () {
+    try {
+        var sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        var start = Date.now(), visibleMs = 0, lastTick = Date.now();
+        function tick() {
+            var now = Date.now();
+            if (!document.hidden) visibleMs += now - lastTick;
+            lastTick = now;
+        }
+        function report() {
+            tick();
+            var body = JSON.stringify({
+                sid: sid,
+                total: Math.round((Date.now() - start) / 1000),
+                visible: Math.round(visibleMs / 1000)
+            });
+            var api = (window.BWHY_API || 'https://bwhy-forum.1109922579.workers.dev').replace(/\/$/, '');
+            if (navigator.sendBeacon) {
+                var ok = false;
+                try { ok = navigator.sendBeacon(api + '/api/dwell', new Blob([body], { type: 'application/json' })); } catch (e) {}
+                if (ok) return;
+            }
+            fetch(api + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true })
+                .catch(function () {
+                    var bak = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
+                    if (bak && bak !== api) fetch(bak + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+                });
+        }
+        setInterval(function () { tick(); report(); }, 30000);
+        document.addEventListener('visibilitychange', function () { tick(); if (document.hidden) report(); });
+        window.addEventListener('pagehide', report);
+    } catch (e) {}
 })();
 </script>
 <!-- Cloudflare Web Analytics -->
