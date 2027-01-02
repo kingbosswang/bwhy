@@ -2280,7 +2280,31 @@
             background: #f1f3f5; color: #666;
         }
         .age-foot { margin-top: 14px; font-size: 12px; color: #999; }
-    </style>
+    
+        /* ===== 整体收紧 + 游戏讨论最新留言 ===== */
+        body{line-height:1.45}
+        .card{padding:14px 14px 12px;margin-bottom:12px}
+        .card h2{font-size:20px;margin:0 0 8px}
+        .notice{padding:12px 14px;margin-bottom:12px}
+        .notice-hello{font-size:20px;margin:2px 0 4px}
+        .quick-nav{gap:6px;margin:10px 0}
+        .tab-btn{padding:7px 12px;font-size:14px}
+        .header{padding:18px 14px 14px}.header h1{font-size:34px;margin:0 0 4px}.container{padding-top:10px}
+        .catalog-desc,.card-sub{font-size:14px;line-height:1.5;margin:4px 0 8px}
+        .drive-card{padding:12px}
+        .recent-box{padding:10px;margin:8px 0}
+        .search-box{margin:8px 0}
+        .chip-row{gap:6px;margin:6px 0}
+        .game-item,.game-card{padding:8px 10px}
+        .discuss-latest{background:#f6f8ff;border:1px solid #dbe4ff;border-radius:12px;padding:10px 12px;margin:8px 0}
+        .dl-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:6px}
+        .dl-info{font-size:12px;color:#888;font-weight:400}
+        .dl-item{padding:6px 2px;border-top:1px solid #e3e9ff;cursor:pointer;font-size:14px}
+        .dl-item:first-child{border-top:none}
+        .dl-meta{color:#666;font-size:12px}
+        .dl-code{background:#e8eeff;border-radius:6px;padding:1px 6px;font-weight:700;color:#3355cc}
+        @media (max-width:640px){.card{padding:12px 12px 10px}.card h2{font-size:18px}}
+</style>
 </head>
 
 <body class="age-locked">
@@ -2346,12 +2370,6 @@
         <ul class="notice-list">
         </ul>
     </div>
-
-    <div class="card" id="latestCard">
-        <h2>💬 最新留言 <span class="latest-more" id="latestMore">去留言板 ›</span></h2>
-        <div id="latestList"><span class="forum-empty">加载中…</span></div>
-    </div>
-
     <div class="card" id="cloudCard">
         <h2>🎮 云盘资源</h2>
         <p class="card-sub">三个网盘的资源不完全一样：<b>迅雷</b>是我 2024 年就开始分享的老号，资源最全；<b>百度云</b>是 2026 年新建的号，只搬了一部分。</p>
@@ -2446,6 +2464,10 @@
         <h2>📚 游戏目录 <span class="catalog-badge" id="catalogBadge">加载中…</span></h2>
         <p class="catalog-desc">全站资源清单，可按 <b>游戏名 / 序号 / 版本</b> 搜索。<b>点击序号即可复制</b>，方便在云盘里搜索。数据更新于 <b id="catalogDate">2026-11-11</b>，<a href="bwhy-catalog.xlsx" download="不玩黄油游戏目录.xlsx">下载原始 Excel 表格</a>。</p>
 
+        <div class="discuss-latest" id="discussLatest">
+            <div class="dl-head"><span>💬 游戏讨论最新留言</span><span class="dl-info" id="dlInfo">加载中…</span></div>
+            <div id="dlList"><span class="forum-empty">加载中…</span></div>
+        </div>
         <!-- 最近更新：按详情发布时间倒序，老序号被更新过会单独标出来 -->
         <div class="recent-box" id="recentBox" hidden>
             <div class="recent-head">
@@ -4331,8 +4353,8 @@
             const btn = e.target.closest('[data-tab]');
             if (!btn) return;
             const name = btn.dataset.tab;
-            if (history.pushState) history.pushState(null, '', '#' + name);
-            else location.hash = name;
+            try { history.pushState(null, '', '#' + name); }
+            catch (e) { try { location.hash = name; } catch (e2) {} }
             show(name);
         });
 
@@ -4626,36 +4648,6 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
         });
     });
 
-    // 首页最新留言（打开页面就加载最近 3 条，点任意一条进留言板）
-    function goForum() {
-        var b = document.querySelector('[data-tab="forum"]');
-        if (b) b.click();
-    }
-    function loadLatest() {
-        var box = $('latestList');
-        if (!box) return;
-        api('/api/posts?page=1').then(function (r) {
-            if (!r.ok || !r.items || !r.items.length) {
-                box.innerHTML = '<span class="forum-empty">还没有留言，来当第一个吧</span>';
-                return;
-            }
-            box.innerHTML = r.items.slice(0, 3).map(function (it) {
-                var tag = it.kind === 'req'
-                    ? '<span class="post-tag req">求资源 ' + esc(it.code) + '</span>'
-                    : '<span class="post-tag">留言</span>';
-                var text = String(it.content || '');
-                if (text.length > 80) text = text.slice(0, 80) + '…';
-                return '<div class="latest-item">' +
-                    '<div class="post-meta">' + tag + esc(it.name) + ' · ' + fmt(it.at) + '</div>' +
-                    '<div class="post-body">' + esc(text) + '</div></div>';
-            }).join('');
-        }).catch(function () {
-            box.innerHTML = '<span class="forum-empty">留言加载失败，点「去留言板」看看</span>';
-        });
-    }
-    var latestCard = $('latestCard');
-    if (latestCard) latestCard.addEventListener('click', goForum);
-    loadLatest();
 
     // 切到留言页时才加载
     document.getElementById('tabbar').addEventListener('click', function (e) {
@@ -4777,5 +4769,37 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
 <!-- Cloudflare Web Analytics -->
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ffcead46def74289bc67f05bedd47073"}'></script>
 <!-- End Cloudflare Web Analytics -->
+
+<script>
+(function(){
+  var API=(window.BWHY_API||'https://bwhy-forum.1109922579.workers.dev').replace(/\/$/,'');
+  var list=document.getElementById('dlList'),info=document.getElementById('dlInfo');
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function ago(ts){var d=(Date.now()/1000-ts);if(d<3600)return Math.max(1,Math.floor(d/60))+'分钟前';if(d<86400)return Math.floor(d/3600)+'小时前';if(d<86400*7)return Math.floor(d/86400)+'天前';var t=new Date(ts*1000);return (t.getMonth()+1)+'-'+t.getDate()}
+  function render(items,note){
+    if(!items||!items.length){list.innerHTML='<span class="forum-empty">还没有游戏讨论留言</span>';info.textContent=note||'';return}
+    info.textContent='共 '+items.length+' 条最新';
+    list.innerHTML=items.slice(0,8).map(function(it){
+      var text=String(it.content||'');if(text.length>70)text=text.slice(0,70)+'…';
+      return '<div class="dl-item" data-code="'+esc(it.code||'')+'"><span class="dl-code">'+esc(it.code||'游戏')+'</span> '+(it.title?esc(it.title)+' ':'')+'<span class="dl-meta">'+esc(it.name||'匿名')+' · '+ago(it.at)+'</span><div>'+esc(text)+'</div></div>';
+    }).join('');
+    list.querySelectorAll('.dl-item').forEach(function(el){el.addEventListener('click',function(){
+      var code=el.dataset.code;var inp=document.getElementById('gameSearch');
+      if(inp&&code){inp.value=code;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.scrollIntoView({behavior:'smooth',block:'center'});}
+    })});
+  }
+  // 游戏讨论最新留言汇总接口
+  fetch(API+'/api/game/posts/latest?limit=8').then(function(r){return r.json()}).then(function(r){
+    if(r&&r.ok&&r.items){render(r.items);return}
+    throw 0;
+  }).catch(function(){
+    fetch(API+'/api/posts?page=1').then(function(r){return r.json()}).then(function(r){
+      var items=(r.items||[]).filter(function(it){return it.code});
+      render(items);
+      
+    }).catch(function(){list.innerHTML='<span class="forum-empty">加载失败</span>'});
+  });
+})();
+</script>
 </body>
 </html>
