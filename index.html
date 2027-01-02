@@ -4749,17 +4749,23 @@ window.BWHY_API_BACKUP = 'https://bwhy-forum.1109922579.workers.dev';
                 visible: Math.round(visibleMs / 1000)
             });
             var api = (window.BWHY_API || 'https://bwhy-forum.1109922579.workers.dev').replace(/\/$/, '');
+            var bak = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
+            /* sendBeacon 用 text/plain 避免跨域预检被部分浏览器丢弃；
+               主备双发（同 sid 后台去重），任一通了就有数 */
+            var sent = false;
             if (navigator.sendBeacon) {
-                var ok = false;
-                try { ok = navigator.sendBeacon(api + '/api/dwell', new Blob([body], { type: 'application/json' })); } catch (e) {}
-                if (ok) return;
+                try { sent = navigator.sendBeacon(api + '/api/dwell', new Blob([body], { type: 'text/plain' })) || sent; } catch (e) {}
+                if (bak && bak !== api) {
+                    try { sent = navigator.sendBeacon(bak + '/api/dwell', new Blob([body], { type: 'text/plain' })) || sent; } catch (e) {}
+                }
+                if (sent) return;
             }
-            fetch(api + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true })
+            fetch(api + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true })
                 .catch(function () {
-                    var bak = (window.BWHY_API_BACKUP || '').replace(/\/$/, '');
-                    if (bak && bak !== api) fetch(bak + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+                    if (bak && bak !== api) fetch(bak + '/api/dwell', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }).catch(function () {});
                 });
         }
+        setTimeout(report, 10000);
         setInterval(function () { tick(); report(); }, 30000);
         document.addEventListener('visibilitychange', function () { tick(); if (document.hidden) report(); });
         window.addEventListener('pagehide', report);
